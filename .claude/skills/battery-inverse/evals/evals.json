@@ -1,0 +1,35 @@
+{
+  "skill_name": "battery-inverse",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Copy bench_inputs\\single_new_filtered\\case_1 to an isolated workspace and use battery-inverse to run the baseline with the fixed simulator tool. Report total_mape and total_rmse.",
+      "expected_output": "Baseline total_mape is about 4.2657 and total_rmse is about 0.4810.",
+      "files": [
+        "bench_inputs/single_new_filtered/case_1/task_spec.json",
+        "bench_inputs/single_new_filtered/case_1/target.csv",
+        "bench_inputs/single_new_filtered/case_1/target.npz"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In the same copied case workspace, use battery-inverse to simulate one valid trial with Negative particle radius [m] set to 6e-06. Report success, total_mape, total_rmse, and the Q/I/V metrics.",
+      "expected_output": "The tool returns success true with numeric Q/I/V MAPE and RMSE. No parameter-space error.",
+      "files": [
+        "bench_inputs/single_new_filtered/case_1/task_spec.json",
+        "bench_inputs/single_new_filtered/case_1/target.csv",
+        "bench_inputs/single_new_filtered/case_1/target.npz"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In the same copied case workspace, try to simulate a trial that includes Initial concentration in negative electrode [mol.m-3]. Confirm that battery-inverse rejects it instead of simulating an out-of-space parameter.",
+      "expected_output": "The tool returns success false, names the invalid key, lists the allowed parameter_space keys, and exits nonzero.",
+      "files": [
+        "bench_inputs/single_new_filtered/case_1/task_spec.json",
+        "bench_inputs/single_new_filtered/case_1/target.csv",
+        "bench_inputs/single_new_filtered/case_1/target.npz"
+      ]
+    }
+  ]
+}

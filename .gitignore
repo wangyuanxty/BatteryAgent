@@ -1,0 +1,11 @@
+agent_bench_runs/
+real_world_raw/
+bench_inputs/
+bench_truth/
+Battery-Sim-Agent/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.venv/
+*.log
