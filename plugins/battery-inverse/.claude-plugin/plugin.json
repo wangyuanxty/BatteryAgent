@@ -1,0 +1,5 @@
+{
+  "name": "battery-inverse",
+  "description": "Physics-constrained, sensitivity-guided hybrid reasoning and trust-region calibration for inverse battery parameter estimation.",
+  "version": "2.0.0"
+}

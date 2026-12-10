@@ -1,4 +1,5 @@
-agent_bench_runs/
+experiment/
+test/
 real_world_raw/
 bench_inputs/
 bench_truth/

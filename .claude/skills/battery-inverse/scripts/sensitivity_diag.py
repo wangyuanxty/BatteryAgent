@@ -175,6 +175,20 @@ def build_diagnostic(case_dir: Path):
         key=lambda x: abs(x['norm_residual']),
         reverse=True,
     )
+    if P.ablation_mode() == 'no_jacobian':
+        return {
+            'status': 'ok',
+            'ablation': 'no_jacobian',
+            'eval_count': total_evals,
+            'regime': regime,
+            'stagnation_steps': stagnation,
+            'crash_rate': round(crash_rate, 4),
+            'best_eval_id': best_state['eval_id'],
+            'best_total_mape': round(best_mape, 4),
+            'best_total_rmse': round(float(best_state['total_rmse']), 4),
+            'best_loss': {k: round(float(v), 4) for k, v in best_state.get('loss', {}).items()},
+            'top_feature_residuals': feat_res_ranked[:5],
+        }
     return {
         'status': 'ok',
         'eval_count': total_evals,

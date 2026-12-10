@@ -64,7 +64,7 @@ def make_run_dir(args):
     stamp = time.strftime('%Y%m%d_%H%M%S', time.localtime())
     dataset_label = args.dataset.replace(',', '_')
     param_label = args.param_name.replace(',', '_') if args.param_name else 'all'
-    return PROJECT_ROOT / 'agent_bench_runs' / f'paper_batch_{dataset_label}_{param_label}_{args.rounds}r_{stamp}'
+    return PROJECT_ROOT / 'experiment' / f'paper_batch_{dataset_label}_{param_label}_{args.rounds}r_{stamp}'
 
 
 def subprocess_env():

@@ -267,8 +267,11 @@ def _run_parallel_batch(case_dir: Path, case, target, base, keys, specs, workers
     if max_w == 1:
         raw_results = [_warmup_worker(t) for t in tasks]
     else:
-        with concurrent.futures.ProcessPoolExecutor(max_workers=max_w) as pool:
-            raw_results = list(pool.map(_warmup_worker, tasks))
+        try:
+            with concurrent.futures.ProcessPoolExecutor(max_workers=max_w) as pool:
+                raw_results = list(pool.map(_warmup_worker, tasks))
+        except Exception:
+            raw_results = [_warmup_worker(t) for t in tasks]
     outputs = []
     for item, res in zip(specs, raw_results):
         payload = _record_result(case_dir, base, keys, item['params'], res, item['tag'], max_evals)
@@ -371,6 +374,9 @@ def resolve_candidate_params(args, case_dir: Path, base, keys):
 
 def main():
     args = parse_args()
+    env_cap = os.environ.get('BATTERY_MAX_EVALS')
+    if env_cap is not None and env_cap.strip().isdigit():
+        args.max_evals = min(args.max_evals, int(env_cap.strip()))
     case_dir = Path(args.case_dir).resolve()
     if not case_dir.is_dir():
         fail(f'case directory not found: {case_dir}')

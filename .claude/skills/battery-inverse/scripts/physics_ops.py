@@ -1,5 +1,6 @@
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -81,16 +82,21 @@ def z_to_params(z, base, keys):
     return out
 
 
+def ablation_mode():
+    return os.environ.get('BATTERY_ABLATION', 'full').strip().lower() or 'full'
+
+
 def project_params(raw_params, base):
     bounds = parameter_bounds(base)
     merged = dict(base)
     projected = {}
+    skip_clip = ablation_mode() == 'no_noharm'
     for k, v in raw_params.items():
         if k not in base:
             continue
         val = float(v)
         lo, hi = bounds[k]
-        clipped = min(max(val, lo), hi)
+        clipped = val if skip_clip else min(max(val, lo), hi)
         if not math.isclose(clipped, val, rel_tol=1e-12, abs_tol=1e-15):
             projected[k] = {'requested': val, 'projected': clipped, 'bounds': [lo, hi]}
         merged[k] = clipped
@@ -138,6 +144,26 @@ def load_best_state(case_dir: Path):
 
 
 def update_best_if_improved(case_dir: Path, record, base):
+    if ablation_mode() == 'no_noharm':
+        if record.get('params'):
+            submission = changed_params_only(record['params'], base)
+            (case_dir / 'final_params.json').write_text(json.dumps(submission, indent=2, ensure_ascii=False), encoding='utf-8')
+        if not record.get('success'):
+            return False, load_best_state(case_dir)
+        state = {
+            'eval_id': record['eval_id'],
+            'total_mape': float(record['total_mape']),
+            'total_rmse': float(record['total_rmse']),
+            'loss': record.get('loss', {}),
+            'params': record['params'],
+            'z': record['z'],
+            'features_sim': record.get('features_sim', {}),
+            'features_obs': record.get('features_obs', {}),
+            'feature_residuals': record.get('feature_residuals', {}),
+            'normalized_residuals': record.get('normalized_residuals', {}),
+        }
+        (case_dir / BEST_STATE_FILE).write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding='utf-8')
+        return True, state
     if not record.get('success'):
         return False, load_best_state(case_dir)
     current = load_best_state(case_dir)

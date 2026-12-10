@@ -131,6 +131,15 @@ def solve_escape_candidates(J, r_best, z_best, z_lo, z_hi, diag, keys, radius):
 
 
 def propose_steps(case_dir: Path, subspace=None, mode='auto', radius=None):
+    if P.ablation_mode() == 'no_tr':
+        out = {
+            'status': 'disabled_by_ablation',
+            'ablation': 'no_tr',
+            'message': 'trust-region refiner disabled in no_tr ablation; propose updates via --log-delta or --params',
+            'candidates': [],
+        }
+        (case_dir / P.CANDIDATES_FILE).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding='utf-8')
+        return out
     spec = P.load_spec(case_dir)
     keys = P.ordered_keys(spec)
     base = P.base_params(spec)

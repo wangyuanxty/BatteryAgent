@@ -17,6 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_ROOT = PROJECT_ROOT / 'Battery-Sim-Agent'
 AGENT_ROOT = UPSTREAM_ROOT / 'battery_agent'
 sys.path.insert(0, str(AGENT_ROOT))
+MAX_OUTPUT_TOKENS = 393216
 
 import pipeline.first_cycle_pipeline as first_cycle
 
@@ -45,7 +46,7 @@ def make_run_dir(case_id, run_dir):
     if run_dir:
         return Path(run_dir).resolve()
     stamp = time.strftime('%Y%m%d_%H%M%S', time.localtime())
-    return PROJECT_ROOT / 'agent_bench_runs' / f'paper_official_deepseek_flash_case{case_id}_{stamp}'
+    return PROJECT_ROOT / 'experiment' / f'paper_official_deepseek_flash_case{case_id}_{stamp}'
 
 
 def copy_inputs(case_dir, dataset, case_id):
@@ -108,6 +109,7 @@ def patch_llm_streaming(reasoning_effort):
                 model=llm.llm_configs['LLM_MODEL_NAME'],
                 messages=messages,
                 temperature=llm.llm_configs['TEMPERATURE'],
+                max_tokens=MAX_OUTPUT_TOKENS,
                 response_format={'type': response_format},
                 extra_body={'reasoning_effort': reasoning_effort},
                 stream=True,

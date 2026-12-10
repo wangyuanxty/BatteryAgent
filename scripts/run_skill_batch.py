@@ -36,12 +36,36 @@ PRESETS = {
         ('single_new_filtered', 101),
         ('single_new_filtered', 181),
     ],
+    'ablation20': [
+        ('single_new_filtered', 1),
+        ('single_new_filtered', 30),
+        ('single_new_filtered', 158),
+        ('single_new_filtered', 170),
+        ('single_new_filtered', 189),
+        ('single_new_filtered', 212),
+        ('single_new_filtered', 70),
+        ('single_new_filtered', 97),
+        ('single_new_filtered', 121),
+        ('single_new_filtered', 138),
+        ('multi_new_filtered', 4),
+        ('multi_new_filtered', 43),
+        ('multi_new_filtered', 224),
+        ('multi_new_filtered', 255),
+        ('multi_new_filtered', 289),
+        ('multi_new_filtered', 331),
+        ('multi_new_filtered', 86),
+        ('multi_new_filtered', 117),
+        ('multi_new_filtered', 146),
+        ('multi_new_filtered', 179),
+    ],
 }
 
 DATASET_ALIASES = {
     'single': 'single_new_filtered',
     'multi': 'multi_new_filtered',
     'sei': 'sei_degradation',
+    'real_world': 'real_world',
+    'real': 'real_world',
     'single_new_filtered': 'single_new_filtered',
     'multi_new_filtered': 'multi_new_filtered',
     'sei_degradation': 'sei_degradation',
@@ -52,22 +76,23 @@ def parse_args():
     parser = argparse.ArgumentParser(description='Matched-budget batch runner for battery-inverse skill and bare agent')
     parser.add_argument('--agent-mode', default='skill', choices=['skill', 'bare'])
     parser.add_argument('--skill', default='battery-inverse')
-    parser.add_argument('--preset', default=None, choices=['negative6', 'worst12'])
+    parser.add_argument('--ablation', default='full', choices=['full', 'no_noharm', 'no_jacobian', 'no_tr'])
+    parser.add_argument('--preset', default=None, choices=['negative6', 'worst12', 'ablation20'])
     parser.add_argument('--cases', default=None)
     parser.add_argument('--dataset', default='single_new_filtered,multi_new_filtered')
     parser.add_argument('--param-name', default='')
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--max-evals', type=int, default=100)
     parser.add_argument('--max-turns', type=int, default=120)
-    parser.add_argument('--max-budget-usd', type=float, default=10.0)
-    parser.add_argument('--case-timeout', type=float, default=1800.0)
+    parser.add_argument('--max-budget-usd', type=float, default=None)
+    parser.add_argument('--case-timeout', type=float, default=3600.0)
     parser.add_argument('--concurrency', type=int, default=4)
     parser.add_argument('--warmup-workers', type=int, default=4)
     parser.add_argument('--early-exit-retries', type=int, default=2)
     parser.add_argument('--min-evals-if-unconverged', type=int, default=25)
     parser.add_argument('--base-url', default=os.getenv('DEEPSEEK_BASE_URL', 'http://103.221.143.59:52135'))
     parser.add_argument('--api-key', default=os.getenv('DEEPSEEK_API_KEY'))
-    parser.add_argument('--model', default=os.getenv('DEEPSEEK_MODEL', 'deepseek-flash[1M]'))
+    parser.add_argument('--model', default=os.getenv('DEEPSEEK_MODEL', 'deepseek-flash[1m]'))
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--run-dir', default=None)
     return parser.parse_args()
@@ -85,7 +110,9 @@ def parse_explicit_cases(raw):
         ds = DATASET_ALIASES.get(ds_raw.strip())
         if not ds:
             raise ValueError(f'unknown dataset alias: {ds_raw}')
-        out.append({'dataset': ds, 'case_id': int(cid_raw.strip())})
+        cid_s = cid_raw.strip()
+        cid = int(cid_s) if cid_s.isdigit() else cid_s
+        out.append({'dataset': ds, 'case_id': cid})
     return out
 
 
@@ -108,8 +135,10 @@ def select_cases(args):
             spec = json.loads(spec_path.read_text(encoding='utf-8'))
             if wanted and spec['simulator']['parameter_set'] not in wanted:
                 continue
-            cases.append({'dataset': dataset, 'case_id': int(spec['case_id'])})
-    cases.sort(key=lambda item: (item['dataset'], item['case_id']))
+            raw_cid = spec['case_id']
+            cid = int(raw_cid) if str(raw_cid).isdigit() else str(raw_cid)
+            cases.append({'dataset': dataset, 'case_id': cid})
+    cases.sort(key=lambda item: (item['dataset'], str(item['case_id']).isdigit(), int(item['case_id']) if str(item['case_id']).isdigit() else str(item['case_id'])))
     return cases if args.limit <= 0 else cases[:args.limit]
 
 
@@ -118,15 +147,23 @@ def make_run_dir(args):
         return Path(args.run_dir).resolve()
     stamp = time.strftime('%Y%m%d_%H%M%S', time.localtime())
     tag = args.preset if args.preset else ('custom' if args.cases else args.dataset.replace(',', '_'))
-    return PROJECT_ROOT / 'agent_bench_runs' / f'{args.agent_mode}_batch_{tag}_{args.max_evals}e_{stamp}'
+    return PROJECT_ROOT / 'experiment' / f'{args.agent_mode}_batch_{tag}_{args.max_evals}e_{stamp}'
 
 
 def subprocess_env(args):
     env = os.environ.copy()
     env['MPLBACKEND'] = 'Agg'
     env['PYTHONUNBUFFERED'] = '1'
+    env['OMP_NUM_THREADS'] = '1'
+    env['OPENBLAS_NUM_THREADS'] = '1'
+    env['MKL_NUM_THREADS'] = '1'
+    env['NUMEXPR_NUM_THREADS'] = '1'
     env['BATTERY_MAX_EVALS'] = str(args.max_evals)
     env['BATTERY_WARMUP_WORKERS'] = str(args.warmup_workers)
+    if args.ablation and args.ablation != 'full':
+        env['BATTERY_ABLATION'] = args.ablation
+    else:
+        env.pop('BATTERY_ABLATION', None)
     if args.api_key:
         env['DEEPSEEK_API_KEY'] = args.api_key
     if args.base_url:
@@ -189,20 +226,22 @@ def run_and_score_one(case, args, run_dir: Path):
     if case_dir.exists():
         shutil.rmtree(case_dir)
     shutil.copytree(src_dir, case_dir)
-    launcher = 'run_battery_skill.py' if args.agent_mode == 'skill' else 'run_bare_agent.py'
     command = [
         sys.executable,
-        str(SCRIPT_DIR / launcher),
+        str(SCRIPT_DIR / 'run_battery_skill.py'),
         '--workdir', str(case_dir),
         '--python-exe', sys.executable,
         '--max-turns', str(args.max_turns),
-        '--max-budget-usd', str(args.max_budget_usd),
         '--timeout-s', str(args.case_timeout),
         '--base-url', args.base_url,
         '--model', args.model,
     ]
+    if args.max_budget_usd is not None:
+        command.extend(['--max-budget-usd', str(args.max_budget_usd)])
     if args.agent_mode == 'skill':
         command.extend(['--skill', args.skill])
+    else:
+        command.append('--bare')
     if args.api_key:
         command.extend(['--api-key', args.api_key])
     started = time.time()
@@ -255,7 +294,7 @@ def run_and_score_one(case, args, run_dir: Path):
             text=True,
             encoding='utf-8',
             errors='replace',
-            timeout=180.0,
+            timeout=args.case_timeout,
             env=subprocess_env(args),
         )
         score_rc = scored.returncode
@@ -277,6 +316,16 @@ def run_and_score_one(case, args, run_dir: Path):
     }
 
 
+def read_usage_summary(case_dir: Path):
+    path = case_dir / 'usage_summary.json'
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except json.JSONDecodeError:
+        return {}
+
+
 def metric_stats(rows):
     ok = [r for r in rows if r.get('status') == 'ok' and r.get('final_total_mape') is not None]
     if not ok:
@@ -286,6 +335,11 @@ def metric_stats(rows):
     base_mapes = [float(r['baseline_total_mape']) for r in ok if r.get('baseline_total_mape') is not None]
     imps = [float(r['improvement_mape_pct']) for r in ok if r.get('improvement_mape_pct') is not None]
     evals = [int(r['eval_count']) for r in ok if r.get('eval_count') is not None]
+    turns = [int(r['num_turns']) for r in ok if r.get('num_turns') is not None]
+    in_toks = [int(r['input_tokens']) for r in ok if r.get('input_tokens') is not None]
+    out_toks = [int(r['output_tokens']) for r in ok if r.get('output_tokens') is not None]
+    tot_toks = [int(r['total_tokens']) for r in ok if r.get('total_tokens') is not None]
+    elapsed = [float(r['elapsed_s']) for r in ok if r.get('elapsed_s') is not None]
     return {
         'total': len(rows),
         'ok': len(ok),
@@ -303,6 +357,12 @@ def metric_stats(rows):
         'catastrophic_gt100_count': sum(1 for v in mapes if v > 100.0),
         'mean_eval_count': round(statistics.mean(evals), 2) if evals else None,
         'max_eval_count': max(evals) if evals else None,
+        'mean_turns': round(statistics.mean(turns), 2) if turns else None,
+        'mean_input_tokens': round(statistics.mean(in_toks), 1) if in_toks else None,
+        'mean_output_tokens': round(statistics.mean(out_toks), 1) if out_toks else None,
+        'mean_total_tokens': round(statistics.mean(tot_toks), 1) if tot_toks else None,
+        'sum_total_tokens': sum(tot_toks) if tot_toks else None,
+        'mean_elapsed_s': round(statistics.mean(elapsed), 2) if elapsed else None,
     }
 
 
@@ -314,12 +374,18 @@ def summarize(cases, run_results, args, run_dir: Path):
         case_id = case['case_id']
         case_dir = run_dir / f'{dataset}__case_{case_id}'
         eval_path = case_dir / 'evaluation.json'
+        usage = read_usage_summary(case_dir)
         row = {
             'dataset': dataset,
             'case_id': case_id,
             'status': 'missing',
             'eval_count': count_ledger_evals(case_dir),
-            'elapsed_s': run_map.get((dataset, case_id), {}).get('elapsed_s'),
+            'num_turns': usage.get('num_turns'),
+            'input_tokens': usage.get('input_tokens'),
+            'output_tokens': usage.get('output_tokens'),
+            'cache_read_input_tokens': usage.get('cache_read_input_tokens'),
+            'total_tokens': usage.get('total_tokens'),
+            'elapsed_s': run_map.get((dataset, case_id), {}).get('elapsed_s') or usage.get('elapsed_s'),
         }
         if eval_path.exists():
             data = json.loads(eval_path.read_text(encoding='utf-8'))
@@ -347,6 +413,7 @@ def summarize(cases, run_results, args, run_dir: Path):
     payload = {
         'config': {
             'agent_mode': args.agent_mode,
+            'ablation': args.ablation,
             'skill': args.skill if args.agent_mode == 'skill' else None,
             'model': args.model,
             'max_evals': args.max_evals,
@@ -363,6 +430,7 @@ def summarize(cases, run_results, args, run_dir: Path):
         'cases': rows,
     }
     out_path = run_dir / 'batch_summary.json'
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding='utf-8')
     return payload, out_path
 

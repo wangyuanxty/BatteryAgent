@@ -12,7 +12,7 @@
 | $\theta \in \mathbb{R}_+^d$ | $d = 9$ | Microscopic electrochemical & geometric DFN parameter vector |
 | $\theta_0 \in \mathbb{R}_+^d$ | $d = 9$ | Literature prior / nominal chemistry parameter vector |
 | $z \in \mathbb{R}^d$ | $z_i = \log(\theta_i / \theta_{i,0})$ | Scale-invariant log-ratio parameter vector |
-| $\mathcal{C} \subset \mathbb{R}^d$ | $[z_{\min}, z_{\max}]$ | Explicit physical feasibility box/manifold in log-space |
+| $\mathcal{C} \subset \mathbb{R}^d$ | $\prod_{i=1}^d [z_{i,\min}, z_{i,\max}]$ | Explicit coordinate-wise physical feasibility box in log-space |
 | $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ | Unknown implicit set | DAE solver convergence & physical singularity-free domain |
 | $\Pi_{\mathcal{C}}(\cdot)$ | $\mathbb{R}^d \to \mathcal{C}$ | Hard feasibility projection operator |
 | $Y^{\text{obs}}, Y^{\text{sim}}(z)$ | $(t, I, V, Q)$ | Observed and simulated macroscopic cycling trajectories |
@@ -41,8 +41,8 @@ Prevailing black-box optimization (BBO) and pure LLM-agent formulations treat th
 To address these pathologies directly, we reparameterize the search space into **scale-invariant log-ratio coordinates**:
 $$z_i = \log\!\left(\frac{\theta_i}{\theta_{i,0}}\right), \qquad \theta(z) = \theta_0 \odot \exp(z), \quad i = 1,\dots,d.$$
 Multiplicative perturbations $[0.5\times, 2.0\times]$ map to symmetric intervals $[-\ln 2, +\ln 2]$, equalizing step geometry across heterogeneous physical units. We formulate calibration as a **doubly constrained inverse problem**:
-$$z^\star = \arg\min_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z), \qquad \mathcal{C} = \left\{ z \in \mathbb{R}^d : z_{\min} \le z \le z_{\max},\; g_{\text{phys}}(\theta(z)) \le 0 \right\},$$
-where $\mathcal{C}$ encodes explicit physical admissibility (positive thicknesses, $\varepsilon_e \in [0.05, 0.85]$, Bruggeman exponent $\in [1.0, 4.0]$) enforced via hard projection $\Pi_{\mathcal{C}}(z)$, and $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ denotes the unknown implicit domain in which the DFN DAE solver converges.
+$$z^\star = \arg\min_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z), \qquad \mathcal{C} = \prod_{i=1}^{d} \big[z_{i,\min},\; z_{i,\max}\big],$$
+where $\mathcal{C}$ encodes explicit physical admissibility bounds (strictly positive thicknesses and particle radii, $\varepsilon_e \in [0.05, 0.85]$, Bruggeman exponent $\in [1.0, 4.0]$, temperature $\in [273.15, 343.15]\text{ K}$) enforced via exact Euclidean box projection $\Pi_{\mathcal{C}}(z) = \operatorname{clip}(z, z_{\min}, z_{\max})$, and $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ denotes the unknown implicit domain in which the DFN DAE solver converges.
 
 ---
 
@@ -71,8 +71,9 @@ where:
 - $\Delta V_{\text{dis}}^{\text{end}} = V_{\text{dis}}(0.85\,t_{\text{dis}}) - V_{\text{dis}}(t_{\text{dis}})$ is the terminal 15% discharge voltage knee drop $[\text{V}]$ (sensitive to solid-phase diffusion / particle radius and electrolyte depletion);
 - $I_{\text{CV}}^{\text{mid}}$ is the midpoint current magnitude $[\text{A}]$ during CV hold.
 
-Given scale vector $s_\Phi \in \mathbb{R}_+^9$ (derived solely from observed target magnitudes with safety floors), the normalized feature residual vector is:
-$$r(z) = \big(\Phi(Y^{\text{sim}}(z)) - \Phi(Y^{\text{obs}})\big) \oslash s_\Phi \in \mathbb{R}^9.$$
+Given scale vector $s_\Phi \in \mathbb{R}_+^m$ (derived solely from observed target magnitudes with safety floors), the normalized feature residual vector is:
+$$r(z) = \big(\Phi(Y^{\text{sim}}(z)) - \Phi(Y^{\text{obs}})\big) \oslash s_\Phi \in \mathbb{R}^m.$$
+For multi-cycle long-horizon SEI degradation tasks (evaluated over sampled cycle indices $\mathcal{K} = \{1, 49, 99, 149, 199\}$), $\Phi(Y)$ generalizes seamlessly to $\Phi_{\text{deg}}(Y)$, concatenating per-cycle $(Q_{\text{dis}}^{(c)}, t_{\text{CC}}^{(c)}, t_{\text{dis}}^{(c)}, V_{\text{dis}}^{\text{mid},(c)})$ for $c \in \mathcal{K}$ together with global capacity fade $\Delta Q_{\text{fade}} = Q_{\text{dis}}^{(c_1)} - Q_{\text{dis}}^{(c_{|\mathcal{K}|})}$ and retention ratio $Q_{\text{dis}}^{(c_{|\mathcal{K}|})} / Q_{\text{dis}}^{(c_1)}$.
 
 ### 3.2 Online Empirical Jacobian $\hat{J}_t$ and Fisher Identifiability Diagnostics
 
@@ -85,10 +86,10 @@ $$\hat{J}_t = \arg\min_{J \in \mathbb{R}^{m \times d}} \sum_{k} w_k \big\|\Delta
 with $\lambda = 10^{-3}$. From $\hat{J}_t$, we compute four diagnostic quantities that guide both the LLM reasoner and numerical refiner:
 
 1. **Empirical Fisher Information Matrix (FIM) & Identifiability**:
-   $$F_t = \hat{J}_t^\top \hat{J}_t, \qquad \kappa(\hat{J}_t) = \frac{\sigma_{\max}(\hat{J}_t)}{\sigma_{\min}(\hat{J}_t)}, \qquad \text{rank}_{\text{eff}}(\hat{J}_t) = \big|\{i : \sigma_i(\hat{J}_t) > 0.05\,\sigma_{\max}(\hat{J}_t)\}\big|.$$
-2. **Directional Residual Alignment (First-Order Descent Lever)**:
+   $$F_t = \hat{J}_t^\top \hat{J}_t, \qquad \kappa(\hat{J}_t) = \frac{\sigma_{\max}(\hat{J}_t)}{\sigma_{\min}(\hat{J}_t)}, \qquad \text{rank}_{\text{eff}}(\hat{J}_t) = \big|\{i : \sigma_i(\hat{J}_t) > \max(10^{-3},\; 0.05\,\sigma_{\max}(\hat{J}_t))\}\big|.$$
+2. **Directional Residual Alignment & Direct Warm-up Leverage**:
    $$a_{t,j} = -\hat{J}_{t,:,j}^\top r_t^{\text{best}}, \qquad j = 1,\dots,d.$$
-   The sign of $a_{t,j}$ indicates whether increasing or decreasing parameter $j$ reduces the current multi-feature residual, automatically adapting to anode-limited vs. cathode-limited chemistries.
+   The sign of $a_{t,j}$ indicates whether increasing or decreasing parameter $j$ reduces the current multi-feature residual, automatically adapting to anode-limited vs. cathode-limited chemistries. Alongside $a_{t,j}$, Operator 2 reports each parameter's best single-coordinate warm-up loss (`warmup_best_mape`) to guard against local equifinality traps when large single-parameter perturbations exist.
 3. **Collinearity / Equifinality Detection**:
    Pairs $(i, j)$ satisfying $\left|\frac{\hat{J}_{t,:,i}^\top \hat{J}_{t,:,j}}{\|\hat{J}_{t,:,i}\|_2 \|\hat{J}_{t,:,j}\|_2}\right| \ge 0.88$ are flagged as **confounded pairs**, warning the reasoner that single-protocol trade-offs exist between $\theta_i$ and $\theta_j$.
 4. **Regime Classification**:
@@ -166,14 +167,14 @@ Output: Best feasible parameters θ_best = θ(z_best)
 $$\mathcal{L}(z_B^{\text{best}}) \le \mathcal{L}(z_{B-1}^{\text{best}}) \le \cdots \le \mathcal{L}(z_0)$$
 *with probability 1, independent of LLM hallucination, model capacity, or DAE crash rate.*
 
-**Proof sketch.** Line 1 evaluates $z_0 = 0$ and initializes $z^{\text{best}} = z_0$. At every subsequent step $t$, `final_params.json` and $z_t^{\text{best}}$ are updated by Operator 1 if and only if $c_t = 1$ (valid DAE solution) and $\mathcal{L}(z_t) < \mathcal{L}(z_{t-1}^{\text{best}})$ (with RMSE tie-breaking). Therefore $\{\mathcal{L}(z_t^{\text{best}})\}_{t=0}^B$ is deterministically non-increasing and bounded above by $\mathcal{L}(z_0)$, completely eliminating negative-improvement failure modes observed in pure LLM-agent trajectories. $\square$
+**Proof sketch.** Line 1 evaluates $z_0 = 0$ and initializes $z^{\text{best}} = z_0$. At every subsequent step $t$, `final_params.json` and $z_t^{\text{best}}$ are updated by Operator 1 if and only if $c_t = 1$ (valid DAE solution) and $\mathcal{L}(z_t) < \mathcal{L}(z_{t-1}^{\text{best}})$ (with RMSE tie-breaking). Therefore $\{\mathcal{L}(z_t^{\text{best}})\}_{t=0}^B$ is deterministically non-increasing and bounded above by $\mathcal{L}(z_0)$, completely eliminating negative-improvement failure modes observed in pure LLM-agent trajectories. *(Remark: if the nominal prior itself crashes the DAE solver, $z_0 \notin \Omega_{\text{DAE}}$, the same monotone non-worsening guarantee holds from the first feasible warm-up evaluation $z_{t_0} \in \mathcal{C} \cap \Omega_{\text{DAE}}$.)* $\square$
 
-### Theorem 2 (Asymptotic First-Order Stationarity under Hybrid Trust-Region Interleaving)
-*Suppose $\mathcal{L}(z)$ is continuously differentiable with $L$-Lipschitz gradient on an open neighborhood of the compact level set $\{z \in \mathcal{C} \cap \Omega_{\text{DAE}} : \mathcal{L}(z) \le \mathcal{L}(z_0)\}$, and suppose that whenever LLM proposals fail to yield sufficient decrease, the inner trust-region refiner constructs a fully linear local model on the active subspace $S$ with standard trust-region radius update ($\Delta_{t+1} = \gamma_{\text{dec}} \Delta_t$ on unsuccessful steps, $\Delta_{t+1} = \min(\gamma_{\text{inc}}\Delta_t, \Delta_{\max})$ on successful steps). Then as $B \to \infty$,*
-$$\liminf_{t \to \infty} \big\| \nabla_{\mathcal{C}, S} \mathcal{L}(z_t^{\text{best}}) \big\|_2 = 0,$$
+### Theorem 2 (Asymptotic First-Order Stationarity of the Safeguarded Trust-Region Backbone)
+*Let $\tilde{\mathcal{L}}(z) = \frac{1}{2}\|r(z)\|_2^2$ (or any smooth surrogate objective with $L$-Lipschitz gradient on an open neighborhood of the compact level set $\{z \in \mathcal{C} \cap \Omega_{\text{DAE}} : \tilde{\mathcal{L}}(z) \le \tilde{\mathcal{L}}(z_0)\}$). Suppose that whenever LLM proposals fail to yield sufficient decrease, the inner trust-region refiner constructs a fully linear local model on the active subspace $S$ (via poised local geometry maintenance) with standard trust-region radius update ($\Delta_{t+1} = \gamma_{\text{dec}} \Delta_t$ on unsuccessful steps with $\Delta_{\min} \to 0$, and $\Delta_{t+1} = \min(\gamma_{\text{inc}}\Delta_t, \Delta_{\max})$ on successful steps). Then as $B \to \infty$,*
+$$\liminf_{t \to \infty} \big\| \nabla_{\mathcal{C}, S} \tilde{\mathcal{L}}(z_t^{\text{best}}) \big\|_2 = 0,$$
 *where $\nabla_{\mathcal{C}, S}$ denotes the projected gradient onto $\mathcal{C}$ restricted to $S$.*
 
-**Proof sketch.** Because Theorem 1 ensures monotone non-increase of $\mathcal{L}(z_t^{\text{best}})$ and $\mathcal{L}$ is bounded below by $0$, the sequence of incumbent losses converges. On any subsequence where LLM proposals do not produce sufficient decrease, the interleaved trust-region step satisfies the standard Cauchy decrease condition for the local model; by classic derivative-free trust-region convergence theory (Conn, Scheinberg & Vicente), the trust-region radius shrinks to zero only when the projected gradient norm vanishes, yielding first-order stationarity. $\square$
+**Proof sketch.** Because incumbent tracking ensures monotone non-increase of $\tilde{\mathcal{L}}(z_t^{\text{best}})$ and $\tilde{\mathcal{L}}(z) \ge 0$, the incumbent objective converges. On any subsequence where LLM proposals do not produce sufficient decrease, the interleaved trust-region step satisfies the standard Cauchy decrease condition for the fully linear local model; by derivative-free trust-region convergence theory (Conn, Scheinberg & Vicente, 2009), $\Delta_t \to 0$ implies $\liminf_{t \to \infty} \|\nabla_{\mathcal{C}, S}\tilde{\mathcal{L}}(z_t^{\text{best}})\|_2 = 0$. *(Practical finite-budget note: in our $B = 100$ implementation, we reuse historical ledger points via Gaussian-weighted ridge regression with a practical radius floor $\Delta_{\min} = 0.04$ rather than spending evaluations on poised-set geometry maintenance, trading exact asymptotic $\Delta_t \to 0$ for higher finite-budget sample efficiency; Theorem 2 characterizes the convergence of the underlying trust-region backbone when exact poised-set maintenance is enabled.)* $\square$
 
 ---
 
@@ -182,5 +183,5 @@ $$\liminf_{t \to \infty} \big\| \nabla_{\mathcal{C}, S} \mathcal{L}(z_t^{\text{b
 Single-protocol calibration is inherently subject to equifinality when $\operatorname{rank}_{\text{eff}}(\hat{J}_t) < d$ or $\kappa(\hat{J}_t) \gg 1$. To achieve **physically identifiable parameter recovery** and **cross-protocol extrapolation** on both PyBaMM and real-world multi-protocol datasets (e.g., Sandia NMC/NCA/LFP, CALCE LCO, Oxford Artemis drive cycles), we extend the framework with **Operator 4 (Active Protocol Selector)**.
 
 Given a candidate experimental protocol pool $\mathcal{P}_{\text{pool}}$ (e.g., 0.2C/1C/2C CC-CV, HPPC pulses, rest relaxation, or dynamic drive cycles) and current empirical Fisher matrix $F_t = \sum_{p \in \mathcal{P}_{\text{obs}}} \hat{J}_t^{(p)\top} \hat{J}_t^{(p)}$, the expected information gain of revealing a new protocol $p \in \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}$ is evaluated at $z_t^{\text{best}}$ via **D-optimal experimental design**:
-$$p^\star = \arg\max_{p \in \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}} \log\det\!\Big(F_t + \hat{J}^{(p)}(z_t^{\text{best}})^\top \hat{J}^{(p)}(z_t^{\text{best}}) + \epsilon I_d\Big),$$
+$$p^\star = \arg\max_{p \in \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}} \log\det\!\Big(F_t + \hat{J}^{(p)}(z_t^{\text{best}})^\top \hat{J}^{(p)}(z_t^{\text{best}}) + \epsilon I_d\Big), \qquad \epsilon = 10^{-4},$$
 where $\hat{J}^{(p)}(z_t^{\text{best}})$ is computed purely in forward simulation around the current incumbent without requiring any new physical experiment prior to selection. Maximizing $\log\det F$ directly shrinks the volume of the parameter confidence ellipsoid $\Sigma_\theta \propto F^{-1}$, systematically breaking confounded pairs identified in Section 3.2 and guaranteeing out-of-distribution generalization to unseen C-rates, dynamic load profiles, and long-horizon SEI degradation.

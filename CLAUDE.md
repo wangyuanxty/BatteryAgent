@@ -16,7 +16,7 @@ This is a research workspace around the KDD 2026 paper *Battery-Sim-Agent: Lever
   - `run_paper_agent.py` — resumable paper-agent runner with warm-up, 103.221 streaming, and numeric parameter-group extraction.
   - `agent_log.py` — shared run logger: one human-readable `run.log`.
 
-Supporting directories: `bench_inputs/` (canonical agent inputs), `bench_truth/` (hidden ground truth), `agent_bench_runs/` (run copies and results), `smoke_test/` (one-off probes), `paper/` (PDF + extracted text). The project skill lives at `.claude/skills/battery-inverse/SKILL.md`.
+Supporting directories: `bench_inputs/` (canonical agent inputs), `bench_truth/` (hidden ground truth), `experiment/` (formal run results), `test/` (one-off probes, smoke tests, and connectivity tests), `smoke_test/` (code-level probes), `paper/` (PDF + extracted text). The project skill lives at `.claude/skills/battery-inverse/SKILL.md`.
 
 `scripts/run_pybamm_agent.py` was removed. Do not recreate a monolithic runner; extend `bench_common.py` instead.
 
@@ -48,23 +48,23 @@ $env:DEEPSEEK_API_KEY = '<your key>'
 
 # 1. copy a canonical input to an isolated run workspace
 Copy-Item D:\research\BatteryAgent\bench_inputs\single_new_filtered\case_1 `
-  D:\research\BatteryAgent\agent_bench_runs\<run-id>\single_new_filtered__case_1 -Recurse
+  D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1 -Recurse
 
 # 2. launch the agent with the project skill (thin SDK launcher)
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_battery_skill.py `
-  --workdir D:\research\BatteryAgent\agent_bench_runs\<run-id>\single_new_filtered__case_1 `
+  --workdir D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1 `
   --max-turns 200 --max-budget-usd 10 --timeout-s 1800
 
 # 3. official scoring from the case workspace
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\score_case.py `
-  --case-dir D:\research\BatteryAgent\agent_bench_runs\<run-id>\single_new_filtered__case_1
+  --case-dir D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1
 ```
 
 Bare (no-skill, no project settings) baseline:
 
 ```powershell
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_bare_agent.py `
-  --workdir D:\research\BatteryAgent\agent_bench_runs\<run-id>\single_new_filtered__case_1 `
+  --workdir D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1 `
   --max-turns 200 --max-budget-usd 10 --timeout-s 1800
 ```
 
@@ -77,11 +77,11 @@ $env:OPENAI_API_KEY = '<your 103.221 key>'
 
 # initial 20 search rounds
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_paper_agent.py `
-  --case-id 1 --warmup-steps 20 --rounds 20 --run-dir D:\research\BatteryAgent\agent_bench_runs\<run-id>
+  --case-id 1 --warmup-steps 20 --rounds 20 --run-dir D:\research\BatteryAgent\experiment\<run-id>
 
 # resume to 80 search rounds
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_paper_agent.py `
-  --case-id 1 --warmup-steps 20 --rounds 80 --resume --run-dir D:\research\BatteryAgent\agent_bench_runs\<run-id>
+  --case-id 1 --warmup-steps 20 --rounds 80 --resume --run-dir D:\research\BatteryAgent\experiment\<run-id>
 ```
 
 Initial and resume must share the same `--run-dir`. State lives in `params.jsonl`, `all_messages.jsonl`, `memory.jsonl`, and `warmup.jsonl`.
@@ -212,5 +212,6 @@ Invariants:
 - **No comments in code.** No `#` comments and no explanatory docstrings. Code must be self-describing. New and modified code must follow this; existing code predates the rule and is cleaned when touched.
 - Do not modify `Battery-Sim-Agent/` except for bug fixes. Put new scripts, harnesses, and tests in our own top-level directories.
 - Do not write API keys, tokens, or credentials to files. Use process environment variables.
-- Never overwrite canonical `bench_inputs`; copy a case to `agent_bench_runs` before running an agent. Never overwrite a prior run directory.
+- Never overwrite canonical `bench_inputs`; copy a case to `experiment` before running an agent. Never overwrite a prior run directory.
 - Prefer existing scripts. Add a new Python script only when the task cannot be done with `bench_common.py`, the builder, the scorer, or the launcher.
+- Put all new test, smoke, and probe runs under `test/<name>` at the project root; keep formal benchmark runs directly under `experiment/<run-id>`.
