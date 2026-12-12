@@ -17,7 +17,7 @@ import numpy as np
 import pybamm
 import yaml
 
-REPO = Path('D:\\research\\BatteryAgent\\Battery-Sim-Agent')
+REPO = Path(os.environ.get('BATTERY_SIM_AGENT_ROOT', Path(__file__).resolve().parents[1] / 'Battery-Sim-Agent'))
 AGENT_DIR = REPO / 'battery_agent'
 if str(AGENT_DIR) not in sys.path:
     sys.path.insert(0, str(AGENT_DIR))
