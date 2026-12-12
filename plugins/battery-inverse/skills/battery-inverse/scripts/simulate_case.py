@@ -59,6 +59,7 @@ def load_case(case_dir: Path):
         'param_name': spec['simulator']['parameter_set'],
         'model_name': spec['simulator']['model'],
         'cycle_idxs': cycle_idxs,
+        'task_type': spec.get('task_type'),
     }
     target = []
     npz_path = case_dir / 'target.npz'

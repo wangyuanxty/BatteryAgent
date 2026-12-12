@@ -30,7 +30,7 @@ def load_case(case_dir):
     if charge is None or discharge is None:
         raise ValueError('could not determine charge/discharge C-rate')
     cycle_idxs = [int(c) for c in (spec.get('target_cycles') or [int(spec.get('target_cycle', 1))])]
-    case = {'charge_c_rate': charge, 'discharge_c_rate': discharge, 'param_name': spec['simulator']['parameter_set'], 'model_name': spec['simulator']['model'], 'cycle_idxs': cycle_idxs}
+    case = {'charge_c_rate': charge, 'discharge_c_rate': discharge, 'param_name': spec['simulator']['parameter_set'], 'model_name': spec['simulator']['model'], 'cycle_idxs': cycle_idxs, 'task_type': spec.get('task_type')}
     target = []
     npz_path = case_dir / 'target.npz'
     if npz_path.exists():

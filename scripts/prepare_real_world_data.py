@@ -42,6 +42,7 @@ DATASET_SOURCES = {
 }
 
 DEFAULT_SEARCH_KEYS = [
+    'Electrode width [m]',
     'Negative particle radius [m]',
     'Positive particle radius [m]',
     'Negative electrode thickness [m]',
@@ -77,9 +78,22 @@ def compute_discharge_capacity(time_s, current_a):
     return np.cumsum(dis_i * dt) / 3600.0
 
 
-def write_real_world_case(case_name, source, t, i_arr, v_arr, q_arr, param_set, charge_c, discharge_c, extra_meta=None):
+def infer_measured_currents(i_arr):
+    arr = np.asarray(i_arr, dtype=float)
+    pos = arr[arr > 0.05]
+    neg = np.abs(arr[arr < -0.05])
+    i_ch = float(np.percentile(pos, 85)) if pos.size else 1.0
+    i_dc = float(np.median(neg)) if neg.size else 1.0
+    return i_ch, i_dc
+
+
+def write_real_world_case(case_name, source, t, i_arr, v_arr, q_arr, param_set, charge_c=None, discharge_c=None, extra_meta=None):
     import pybamm
     param = pybamm.ParameterValues(param_set)
+    nominal_cap = float(param['Nominal cell capacity [A.h]'])
+    i_ch_a, i_dc_a = infer_measured_currents(i_arr)
+    eff_charge_c = round(i_ch_a / nominal_cap, 4) if charge_c is None else float(charge_c)
+    eff_discharge_c = round(i_dc_a / nominal_cap, 4) if discharge_c is None else float(discharge_c)
     initial = {k: float(param[k]) for k in DEFAULT_SEARCH_KEYS if k in param and isinstance(param[k], (int, float))}
     out_dir = OUT_ROOT / f'case_{case_name}'
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -107,15 +121,15 @@ def write_real_world_case(case_name, source, t, i_arr, v_arr, q_arr, param_set, 
         'source_dataset': source,
         'target_cycle': 1,
         'cycles': 2,
-        'charge_c_rate': float(charge_c),
-        'discharge_c_rate': float(discharge_c),
+        'charge_c_rate': eff_charge_c,
+        'discharge_c_rate': eff_discharge_c,
         'protocol': [
             'Rest for 1 second',
-            f'Charge at {charge_c}C until {round(v_max, 2)} V',
+            f'Charge at {eff_charge_c}C until {round(v_max, 2)} V',
             'Rest for 1 second',
             f'Hold at {round(v_max, 2)} V until C/20',
             'Rest for 90 second',
-            f'Discharge at {discharge_c}C until {round(v_min, 2)} V',
+            f'Discharge at {eff_discharge_c}C until {round(v_min, 2)} V',
             'Rest for 90 second',
         ],
         'simulator': {
@@ -130,7 +144,7 @@ def write_real_world_case(case_name, source, t, i_arr, v_arr, q_arr, param_set, 
             'note': 'Only include parameters you want to change; unspecified parameters keep their parameter_space values.',
         },
         'time_note': 'target.csv is cycle 1 normalized to start at t=0 s.',
-        'note': 'Real-world experimental battery trajectory; no ground-truth microscopic parameters exist.',
+        'note': f'Real-world experimental battery trajectory; C-rates calibrated to match measured CC currents ({round(i_ch_a,3)} A ch / {round(i_dc_a,3)} A dc) under {param_set} nominal capacity ({round(nominal_cap,4)} Ah).',
     }
     if extra_meta:
         task_spec['metadata'] = extra_meta
@@ -138,6 +152,11 @@ def write_real_world_case(case_name, source, t, i_arr, v_arr, q_arr, param_set, 
     return {
         'case_id': case_name,
         'source': source,
+        'param_set': param_set,
+        'charge_c_rate': eff_charge_c,
+        'discharge_c_rate': eff_discharge_c,
+        'measured_ch_a': round(i_ch_a, 3),
+        'measured_dc_a': round(i_dc_a, 3),
         'out_dir': str(out_dir),
         'points': int(len(t)),
         'v_min': round(v_min, 3),
@@ -206,9 +225,7 @@ def convert_nasa_mat(mat_path: Path):
         i_arr=i_arr,
         v_arr=v_arr,
         q_arr=q_arr,
-        param_set='Marquis2019',
-        charge_c=0.75,
-        discharge_c=1.0,
+        param_set='Chen2020',
         extra_meta={'raw_file': mat_path.name, 'reported_capacity_ah': float(dc_cyc.Capacity)},
     )
 
@@ -259,8 +276,6 @@ def convert_calce_zip(zip_path: Path):
         v_arr=v_arr,
         q_arr=q_arr,
         param_set='Marquis2019',
-        charge_c=0.5,
-        discharge_c=1.0,
         extra_meta={'raw_file': zip_path.name, 'inner_xlsx': chosen_file},
     )
 
@@ -299,9 +314,7 @@ def convert_oxford_mat(mat_path: Path, cell_names=('Cell1', 'Cell2')):
             i_arr=i_arr,
             v_arr=v_arr,
             q_arr=q_arr,
-            param_set='Ecker2015',
-            charge_c=1.0,
-            discharge_c=1.0,
+            param_set='Marquis2019',
             extra_meta={'raw_file': mat_path.name, 'cycle_key': cyc_names[0], 'total_aging_checkpoints': len(cyc_names)},
         ))
     return built

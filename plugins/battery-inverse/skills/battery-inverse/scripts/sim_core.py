@@ -28,7 +28,46 @@ AGENT_DIR = SIM_ROOT / 'battery_agent'
 if str(AGENT_DIR) not in sys.path:
     sys.path.insert(0, str(AGENT_DIR))
 
+import pybamm_runner as _pybamm_runner
 from pybamm_runner import simulate_capacity
+from utils.exp import interpolate_curve as _interp_curve, rmse_mape as _rmse_mape
+
+
+def _real_world_calculate_loss(sim, target_cycle_data, cycle_idx=1):
+    capacity = sim.solution.cycles[cycle_idx]['Discharge capacity [A.h]'].entries[-1]
+    current = -sim.solution.cycles[cycle_idx]['Current [A]'].entries
+    voltage = sim.solution.cycles[cycle_idx]['Terminal voltage [V]'].entries
+    time_s = sim.solution.cycles[cycle_idx]['Time [s]'].entries
+    voltage = _interp_curve(time_s, voltage, interpolate_num=None, is_plot=False, interpolate_method='PCHIP')
+    current = _interp_curve(time_s, current, interpolate_num=None, is_plot=False, interpolate_method='PCHIP')
+    target_capacity = target_cycle_data[cycle_idx]['discharge_capacity_in_Ah'][-1]
+    target_current = np.array(target_cycle_data[cycle_idx]['current_in_A'])
+    target_voltage = np.array(target_cycle_data[cycle_idx]['voltage_in_V'])
+    target_time = np.array(target_cycle_data[cycle_idx]['time_in_s'])
+    target_voltage = _interp_curve(target_time, target_voltage, interpolate_num=None, is_plot=False, interpolate_method='PCHIP')
+    target_current = _interp_curve(target_time, target_current, interpolate_num=None, is_plot=False, interpolate_method='PCHIP')
+    q_rmse, q_mape = _rmse_mape([target_capacity], [capacity])
+    i_rmse, _ = _rmse_mape(target_current, current)
+    y_true = np.asarray(target_current, dtype=float)
+    y_pred = np.asarray(current, dtype=float)
+    max_len = max(len(y_true), len(y_pred))
+    y_true = np.nan_to_num(np.pad(y_true, (0, max_len - len(y_true)), constant_values=np.nan), nan=0.0)
+    y_pred = np.nan_to_num(np.pad(y_pred, (0, max_len - len(y_pred)), constant_values=np.nan), nan=0.0)
+    i_scale = max(float(np.max(np.abs(y_true))), 1e-6)
+    active_mask = np.abs(y_true) >= 0.05 * i_scale
+    if np.any(active_mask):
+        i_mape = float(np.mean(np.abs((y_true[active_mask] - y_pred[active_mask]) / y_true[active_mask])) * 100.0)
+    else:
+        i_mape = 0.0
+    v_rmse, v_mape = _rmse_mape(target_voltage, voltage)
+    return {
+        'Q_rmse': float(q_rmse),
+        'Q_mape': float(q_mape),
+        'I_rmse': float(i_rmse),
+        'I_mape': float(i_mape),
+        'V_rmse': float(v_rmse),
+        'V_mape': float(v_mape),
+    }
 
 FEATURE_KEYS = [
     'q_dis_ah',
@@ -168,10 +207,14 @@ def run_official(params, target, case, save_dir, cycle_idxs=None, search_keys=No
     }
     if search_keys:
         kwargs['search_keys'] = list(search_keys)
+    orig_calc_loss = _pybamm_runner.calculate_loss
+    if case.get('task_type') == 'real_world':
+        _pybamm_runner.calculate_loss = _real_world_calculate_loss
     try:
         with contextlib.redirect_stdout(captured):
             result = simulate_capacity(params, target, **kwargs)
     finally:
+        _pybamm_runner.calculate_loss = orig_calc_loss
         plt.close('all')
     if not result[0]:
         return {'success': False, 'error': str(result[1]), 'stdout': captured.getvalue()[-2000:]}

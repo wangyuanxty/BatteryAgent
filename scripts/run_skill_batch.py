@@ -71,6 +71,14 @@ DATASET_ALIASES = {
     'sei_degradation': 'sei_degradation',
 }
 
+ABLATION_SKILLS = {
+    'full': 'battery-inverse',
+    'no_tr': 'battery-inverse-no-tr',
+    'no_jacobian': 'battery-inverse-no-jacobian',
+    'no_noharm': 'battery-inverse-no-noharm',
+}
+ZERO_EVAL_RETRY_PROMPT = 'Zero simulations have been run yet (ledger.jsonl is empty). Calling the Skill tool only loads text instructions and does NOT execute any code automatically. Run simulate_case.py --warmup via Bash/PowerShell right now and complete the calibration until final_params.json is produced.'
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Matched-budget batch runner for battery-inverse skill and bare agent')
@@ -83,7 +91,7 @@ def parse_args():
     parser.add_argument('--param-name', default='')
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--max-evals', type=int, default=100)
-    parser.add_argument('--max-turns', type=int, default=120)
+    parser.add_argument('--max-turns', type=int, default=300)
     parser.add_argument('--max-budget-usd', type=float, default=None)
     parser.add_argument('--case-timeout', type=float, default=3600.0)
     parser.add_argument('--concurrency', type=int, default=4)
@@ -93,6 +101,7 @@ def parse_args():
     parser.add_argument('--base-url', default=os.getenv('DEEPSEEK_BASE_URL', 'http://103.221.143.59:52135'))
     parser.add_argument('--api-key', default=os.getenv('DEEPSEEK_API_KEY'))
     parser.add_argument('--model', default=os.getenv('DEEPSEEK_MODEL', 'deepseek-flash[1m]'))
+    parser.add_argument('--effort', default='medium', choices=['low', 'medium', 'high', 'xhigh', 'max'])
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--run-dir', default=None)
     return parser.parse_args()
@@ -204,6 +213,42 @@ def read_best_mape(case_dir: Path):
         return None
 
 
+def sync_best_state_to_final(case_dir: Path):
+    best_path = case_dir / 'best_state.json'
+    if not best_path.exists():
+        return False
+    try:
+        data = json.loads(best_path.read_text(encoding='utf-8'))
+        params = data.get('params')
+        if not isinstance(params, dict) or not params:
+            return False
+        (case_dir / 'final_params.json').write_text(json.dumps(params, indent=2), encoding='utf-8')
+        return True
+    except (json.JSONDecodeError, OSError, TypeError, ValueError):
+        return False
+
+
+def read_session_id(case_dir: Path):
+    path = case_dir / 'session_state.json'
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        sid = data.get('session_id')
+        return sid.strip() if isinstance(sid, str) and sid.strip() else None
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def clear_session_state(case_dir: Path):
+    path = case_dir / 'session_state.json'
+    if path.exists():
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
 def run_and_score_one(case, args, run_dir: Path):
     dataset = case['dataset']
     case_id = case['case_id']
@@ -223,23 +268,26 @@ def run_and_score_one(case, args, run_dir: Path):
             'error': f'source case missing: {src_dir}',
             'elapsed_s': 0.0,
         }
-    if case_dir.exists():
-        shutil.rmtree(case_dir)
-    shutil.copytree(src_dir, case_dir)
+    can_resume_case = bool(args.resume and case_dir.is_dir() and (case_dir / 'task_spec.json').exists() and read_session_id(case_dir) and (count_ledger_evals(case_dir) or 0) > 0)
+    if not can_resume_case:
+        if case_dir.exists():
+            shutil.rmtree(case_dir)
+        shutil.copytree(src_dir, case_dir)
     command = [
         sys.executable,
         str(SCRIPT_DIR / 'run_battery_skill.py'),
         '--workdir', str(case_dir),
         '--python-exe', sys.executable,
         '--max-turns', str(args.max_turns),
-        '--timeout-s', str(args.case_timeout),
         '--base-url', args.base_url,
         '--model', args.model,
+        '--effort', args.effort,
     ]
     if args.max_budget_usd is not None:
         command.extend(['--max-budget-usd', str(args.max_budget_usd)])
     if args.agent_mode == 'skill':
-        command.extend(['--skill', args.skill])
+        effective_skill = ABLATION_SKILLS.get(args.ablation, args.skill) if args.skill == 'battery-inverse' else args.skill
+        command.extend(['--skill', effective_skill])
     else:
         command.append('--bare')
     if args.api_key:
@@ -253,9 +301,16 @@ def run_and_score_one(case, args, run_dir: Path):
         agent_error = None
         agent_rc = None
         remaining_timeout = max(60.0, args.case_timeout - (time.time() - started))
+        attempt_cmd = list(command) + ['--timeout-s', str(max(60, int(remaining_timeout)))]
+        evals_before = count_ledger_evals(case_dir) or 0
+        sid = read_session_id(case_dir) if (can_resume_case or attempt > 0) else None
+        if sid:
+            attempt_cmd.extend(['--resume-session', sid])
+            if attempt > 0 and evals_before == 0:
+                attempt_cmd.extend(['--resume-prompt', ZERO_EVAL_RETRY_PROMPT])
         try:
             completed = subprocess.run(
-                command,
+                attempt_cmd,
                 capture_output=True,
                 text=True,
                 encoding='utf-8',
@@ -269,9 +324,12 @@ def run_and_score_one(case, args, run_dir: Path):
         except subprocess.TimeoutExpired:
             agent_error = 'batch_timeout'
             break
+        evals_after = count_ledger_evals(case_dir) or 0
+        if sid and evals_after == evals_before and (agent_rc != 0 or evals_after == 0):
+            clear_session_state(case_dir)
         if args.agent_mode != 'skill' or attempt + 1 >= max_attempts:
             break
-        evals_now = count_ledger_evals(case_dir)
+        evals_now = evals_after
         best_now = read_best_mape(case_dir)
         if best_now is not None and best_now <= 1.0:
             break
@@ -284,6 +342,8 @@ def run_and_score_one(case, args, run_dir: Path):
         if not (is_api_crash or is_early_exit):
             break
         retries_used += 1
+    if args.agent_mode == 'skill' and args.ablation != 'no_noharm':
+        sync_best_state_to_final(case_dir)
     score_cmd = [sys.executable, str(SCRIPT_DIR / 'score_case.py'), '--case-dir', str(case_dir)]
     score_rc = None
     score_error = None
@@ -312,6 +372,7 @@ def run_and_score_one(case, args, run_dir: Path):
         'score_error': score_error,
         'eval_count': count_ledger_evals(case_dir),
         'retries_used': retries_used,
+        'session_id': read_session_id(case_dir),
         'elapsed_s': round(time.time() - started, 2),
     }
 

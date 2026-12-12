@@ -41,6 +41,9 @@ def parameter_bounds(base):
         elif 'electrode thickness' in low_key:
             lo = max(1e-6, val * 0.40)
             hi = val * 2.5
+        elif 'electrode width' in low_key:
+            lo = max(1e-3, val * 0.15)
+            hi = val * 8.0
         elif 'temperature' in low_key:
             lo = 273.15
             hi = 343.15
@@ -211,6 +214,8 @@ def warmup_step_for_key(key, val):
         return 0.25
     if 'thickness' in low_key:
         return 0.15
+    if 'electrode width' in low_key:
+        return 0.25
     if 'temperature' in low_key:
         return 0.03
     if 'open-circuit potential' in low_key:

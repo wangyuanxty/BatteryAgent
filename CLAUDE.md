@@ -11,12 +11,12 @@ This is a research workspace around the KDD 2026 paper *Battery-Sim-Agent: Lever
   - `bench_common.py` — shared harness library (target generation, input writing, official scoring wrapper, final-param loading, summary).
   - `build_bench_inputs.py` — builds canonical agent inputs and hidden truth.
   - `score_case.py` — scores `final_params.json` with the upstream official simulator, from a case workspace.
-  - `run_battery_skill.py` — thin Agent SDK launcher with the `battery-inverse` skill; it does not generate target or score.
-  - `run_bare_agent.py` — separate bare launcher with no skill and no project settings; the no-mechanism baseline.
+  - `run_battery_skill.py` — thin Agent SDK launcher with the `battery-inverse` plugin; it does not generate target or score. `--bare` runs the no-skill baseline on the same launcher.
+  - `run_skill_batch.py` — batch runner for skill and bare modes; applies the matched budget, resumes by skipping `status=ok` cases, syncs `best_state.json` into `final_params.json` before scoring, and writes `batch_summary.json`.
   - `run_paper_agent.py` — resumable paper-agent runner with warm-up, 103.221 streaming, and numeric parameter-group extraction.
   - `agent_log.py` — shared run logger: one human-readable `run.log`.
 
-Supporting directories: `bench_inputs/` (canonical agent inputs), `bench_truth/` (hidden ground truth), `experiment/` (formal run results), `test/` (one-off probes, smoke tests, and connectivity tests), `smoke_test/` (code-level probes), `paper/` (PDF + extracted text). The project skill lives at `.claude/skills/battery-inverse/SKILL.md`.
+Supporting directories: `bench_inputs/` (canonical agent inputs), `bench_truth/` (hidden ground truth), `experiment/` (formal run results), `test/` (one-off probes, smoke tests, and connectivity tests), `smoke_test/` (code-level probes), `references/` (paper PDF + text). The project skill lives at `plugins/battery-inverse/skills/battery-inverse/SKILL.md` and is loaded by the launcher as a local plugin; `.claude/skills/battery-inverse/` is a legacy copy.
 
 `scripts/run_pybamm_agent.py` was removed. Do not recreate a monolithic runner; extend `bench_common.py` instead.
 
@@ -53,7 +53,7 @@ Copy-Item D:\research\BatteryAgent\bench_inputs\single_new_filtered\case_1 `
 # 2. launch the agent with the project skill (thin SDK launcher)
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_battery_skill.py `
   --workdir D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1 `
-  --max-turns 200 --max-budget-usd 10 --timeout-s 1800
+  --max-turns 300 --timeout-s 7200 --effort medium
 
 # 3. official scoring from the case workspace
 D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\score_case.py `
@@ -63,12 +63,14 @@ D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\score_case.py
 Bare (no-skill, no project settings) baseline:
 
 ```powershell
-D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_bare_agent.py `
+D:\anaconda\envs\py312\python.exe D:\research\BatteryAgent\scripts\run_battery_skill.py `
   --workdir D:\research\BatteryAgent\experiment\<run-id>\single_new_filtered__case_1 `
-  --max-turns 200 --max-budget-usd 10 --timeout-s 1800
+  --bare --max-turns 300 --timeout-s 7200
 ```
 
-`run_bare_agent.py` is a separate launcher, not a flag on the skill launcher. It uses `cwd=workdir`, `skills=[]`, `setting_sources=[]`, and the same system prompt; it writes `<workdir>/run.log`.
+Bare mode is `--bare` on the same launcher (batch equivalent: `--agent-mode bare`), not a separate script. It uses `cwd=workdir`, `skills=[]`, `setting_sources=[]`, the bare system prompt, and writes `<workdir>/run.log`.
+
+The `--effort` level (`low/medium/high/xhigh/max`, default `medium`) is passed to the Agent SDK and also written into the CLI child environment as `CLAUDE_CODE_EFFORT_LEVEL` and `CLAUDE_EFFORT`. This override is required: a user-level `CLAUDE_CODE_EFFORT_LEVEL=max` would otherwise force every session to max regardless of the launcher flag.
 
 Paper original agent (103.221 OpenAI-compatible, streaming adapter, warm-up + resumable search):
 
@@ -95,11 +97,11 @@ D:\anaconda\envs\py312\python.exe -m py_compile `
   D:\research\BatteryAgent\scripts\bench_common.py `
   D:\research\BatteryAgent\scripts\build_bench_inputs.py `
   D:\research\BatteryAgent\scripts\score_case.py `
-  D:\research\BatteryAgent\.claude\skills\battery-inverse\scripts\simulate_case.py `
-  D:\research\BatteryAgent\.claude\skills\battery-inverse\scripts\sim_core.py `
+  D:\research\BatteryAgent\plugins\battery-inverse\skills\battery-inverse\scripts\simulate_case.py `
+  D:\research\BatteryAgent\plugins\battery-inverse\skills\battery-inverse\scripts\sim_core.py `
   D:\research\BatteryAgent\scripts\agent_log.py `
   D:\research\BatteryAgent\scripts\run_battery_skill.py `
-  D:\research\BatteryAgent\scripts\run_bare_agent.py `
+  D:\research\BatteryAgent\scripts\run_skill_batch.py `
   D:\research\BatteryAgent\scripts\run_paper_agent.py
 ```
 
@@ -137,7 +139,13 @@ Datasets:
 | `simulated_data_setting_multi_new_filtered.yaml` | 100 | Regular multi-parameter cases |
 | `simulated_data_setting_SEI.yaml` | 5 | SEI degradation cases; separate pipeline, not built by `build_bench_inputs.py` |
 
-`real_world_data/CALCE_CS2_33.pkl` is absent from the clone, so the real-world branch cannot run out of the box.
+`real_world_data/CALCE_CS2_33.pkl` is absent from the clone, so the paper's real-world branch cannot run out of the box. Our real-world inputs are rebuilt by `scripts/prepare_real_world_data.py` from public CALCE/NASA/Oxford records.
+
+Real-world scoring (`task_type=real_world`):
+
+- C-rates are derived from the measured current divided by the parameter set's nominal capacity (e.g. Marquis2019 0.6806 Ah), not hard-coded as 0.5C/1.0C.
+- `bench_common._real_world_calculate_loss` and the skill's `sim_core._real_world_calculate_loss` compute `I_MAPE` only over samples with `|I_true| >= 5% * max|I_true|`; `Q_MAPE/RMSE` and `V_MAPE/RMSE` keep the upstream definition. `score_case.py` passes `task_type` so scoring and self-check share the same metric.
+- Without the active-current mask, rest-segment current noise makes MAPE explode (baselines in the millions of percent), so the mask is required for any real-world comparison.
 
 ## Harness architecture
 
@@ -164,23 +172,28 @@ Datasets:
 
 `run_battery_skill.py`:
 
-- Thin Agent SDK launcher: `query()` with `cwd=project root`, `add_dirs=[workdir]`, `skills=['battery-inverse']`, `setting_sources=['project']`, `include_partial_messages=True`.
-- LLM env: `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` from `--base-url` / `--api-key`; defaults from `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY`; model default `deepseek-flash[1M]` (`DEEPSEEK_MODEL` or `--model`).
-- Allowed tools: `Bash`, `Read`, `Write`, `Edit`, `Glob`, `Grep`; `dontAsk` permissions; a `PreToolUse` guard blocks repo/answer/script references and paths outside the workspace.
-- Writes one human-readable `<workdir>/run.log` (assistant text, thinking, tool calls/results, result). It does not write a structured JSONL; raw stream events are not duplicated.
+- Thin Agent SDK launcher: `query()` with `cwd=workdir`, `add_dirs=[plugins/battery-inverse]`, `plugins=[{'type': 'local', ...}]`, `setting_sources=[]`, `include_partial_messages=True`.
+- LLM env: `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` from `--base-url` / `--api-key`; defaults from `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY`; model default `deepseek-flash[1m]` (`DEEPSEEK_MODEL` or `--model`).
+- Effort: `--effort` (default `medium`); passed as `ClaudeAgentOptions(effort=...)` and forced into the child env as `CLAUDE_CODE_EFFORT_LEVEL` / `CLAUDE_EFFORT`.
+- Session resume: `--resume-session <id>` resumes a specific SDK session; `--auto-resume` reads `<workdir>/session_state.json`; a resume prompt continues from the existing ledger/best_state without repeating evaluations.
+- Budgets: `--max-turns` default 300; `--max-budget-usd` default `None` (no cost cap); `--timeout-s` is a wall-clock safety net only.
+- Allowed tools: `Bash`, `PowerShell`, `Read`, `Write`, `Edit`, `Glob`, `Grep`; `dontAsk` permissions; a `PreToolUse` guard blocks repo/answer/script references and paths outside the workspace.
+- Writes one human-readable `<workdir>/run.log` (assistant text, thinking, tool calls/results, result, `effort=`). It does not write a structured JSONL; raw stream events are not duplicated.
+- The `--bare` flag runs the no-skill baseline (no project skills, bare system prompt).
 - Does not generate target, does not score, and does not import PyBaMM.
 
-`run_bare_agent.py`:
+`run_skill_batch.py`:
 
-- Separate bare SDK launcher: `cwd=workdir`, `skills=[]`, `setting_sources=[]`; same system prompt, no project instructions.
-- LLM env: same `ANTHROPIC_*` mapping from `--base-url` / `--api-key`; model default `deepseek-flash[1M]`.
-- Same allowed tools, guard, partial-message logging, and one human-readable `<workdir>/run.log`.
-- Use it for the no-skill/no-mechanism baseline; do not add a `--no-skill` flag to the skill launcher.
+- Matched-budget batch runner for `--agent-mode skill|bare`.
+- Resume: `status=ok` cases are skipped. For an unfinished case that has `session_state.json`, the batch keeps its `ledger.jsonl`, `best_state.json`, and `final_params.json` and continues the same Claude Agent SDK session (`--resume-session <id>` with a resume prompt); if the resumed session adds no new evaluations, the stale `session_state.json` is cleared and the case restarts in a fresh session. Cases without session state are rebuilt from `bench_inputs`.
+- Before scoring in skill mode (unless `--ablation no_noharm`), `best_state.json['params']` is written into `final_params.json`, so a late LLM edit cannot bypass the No-Harm incumbent.
+- Budget knobs: `--max-evals` (simulator calls), `--max-turns` (default 300), `--max-budget-usd` (default `None`), `--case-timeout` (wall-clock safety net only).
+- Dataset aliases: `single`, `multi`, `sei`, `real_world`; explicit cases via `--cases multi:65,multi:91`.
 
-`.claude/skills/battery-inverse/SKILL.md`:
+`plugins/battery-inverse/skills/battery-inverse/SKILL.md`:
 
 - Agent workflow: read target/task spec, write `final_params.json` early, use the fixed simulator tool for trials, update every 3-5 trials.
-- The tool lives at `.claude/skills/battery-inverse/scripts/simulate_case.py`; `scripts/sim_core.py` is the bundled minimal simulator adapter. It is agent-visible and reads only `task_spec`/`target`, not hidden truth.
+- The tool lives at `plugins/battery-inverse/skills/battery-inverse/scripts/simulate_case.py`; `scripts/sim_core.py` is the bundled minimal simulator adapter. It is agent-visible and reads only `task_spec`/`target`, not hidden truth.
 - The skill has no official scoring. Its self-check (simulated curve vs `target.csv`, Q/I/V metrics) is only a search heuristic; the harness scores `final_params.json` afterward.
 - The skill never sees `parameter_change`.
 
@@ -196,8 +209,10 @@ Invariants:
 
 - Battery model: PyBaMM DFN (Doyle-Fuller-Newman). The paper's benchmark uses five parameter sets (Chen2020, ORegan2022, Prada2013, Ecker2015, Marquis2019), 0.2C/1C/2C, two cycles, target cycle 1.
 - Paper LLM: GPT-o3 for the full agent (Battery-Sim-Agent-O3) and GPT-OSS-120B for the ablation (Battery-Sim-Agent-OSS). Reported runs used a self-hosted vLLM serving `openai/gpt-oss-120b`.
-- Our launchers default to `deepseek-flash[1M]` on the configured OpenAI/Anthropic-compatible proxy: `DEEPSEEK_BASE_URL` (default `http://103.221.143.59:52135`), `DEEPSEEK_MODEL` (default `deepseek-flash[1M]`), and `DEEPSEEK_API_KEY` (required, never written to disk). `--base-url` / `--api-key` / `--model` override. This is not the paper's GPT-o3/OSS. The proxy's raw chat endpoint only lists `deepseek-flash`; the Claude Code CLI maps the `[1M]` alias, so the Agent SDK path works.
-- The paper's original agent uses `http://103.221.143.59:52135/v1` with `deepseek-flash`; the key is read from `OPENAI_API_KEY`; keep `configs/llm.yaml` `API_KEY: ""`. The 103.221 chat endpoint is SSE-only and `deepseek-flash` may emit `reasoning_content` plus prose/fenced JSON, so `run_paper_agent.py` streams deltas, falls back to reasoning, parses fenced JSON, and asks for one group per round. Our Claude Agent SDK launchers (`run_battery_skill.py`, `run_bare_agent.py`) also use the Anthropic-compatible `http://103.221.143.59:52135`.
+- Our launchers default to `deepseek-flash[1m]` on the configured OpenAI/Anthropic-compatible proxy: `DEEPSEEK_BASE_URL` (default `http://103.221.143.59:52135`), `DEEPSEEK_MODEL` (default `deepseek-flash[1m]`), and `DEEPSEEK_API_KEY` (required, never written to disk). `--base-url` / `--api-key` / `--model` / `--effort` override. This is not the paper's GPT-o3/OSS. The proxy's raw model list only has `deepseek-flash`; the Claude Code CLI strips the `[1m]`/`[1M]` suffix before sending, so the wire model is always `deepseek-flash`.
+- Model naming: Claude Agent SDK launchers always append the `[1m]` alias to the model string (`deepseek-flash[1m]`, `openai/gpt-oss-120b[1m]`). The CLI consumes the suffix client-side (context window) and never sends it as part of the wire model; for OpenRouter the local proxy rewrites the model to the bare `openai/gpt-oss-120b`. The OpenAI-SDK paper-agent path (`run_paper_agent.py`) must use the bare `deepseek-flash`, because a direct API call with `[1m]` is an invalid model id.
+- Effort: the skill and bare launchers default to `medium` and force `CLAUDE_CODE_EFFORT_LEVEL` / `CLAUDE_EFFORT` into the CLI child environment. Without that override, a user-level `CLAUDE_CODE_EFFORT_LEVEL=max` forces every session to max even when `--effort` is passed. The paper-agent reproduction uses `reasoning_effort=medium` via `extra_body`.
+- The paper's original agent uses `http://103.221.143.59:52135/v1` with `deepseek-flash`; the key is read from `OPENAI_API_KEY`; keep `configs/llm.yaml` `API_KEY: ""`. The 103.221 chat endpoint is SSE-only and `deepseek-flash` may emit `reasoning_content` plus prose/fenced JSON, so `run_paper_agent.py` streams deltas, falls back to reasoning, parses fenced JSON, and asks for one group per round. Our Claude Agent SDK launchers (`run_battery_skill.py`, including its `--bare` mode) also use the Anthropic-compatible `http://103.221.143.59:52135`.
 - The upstream `requirements.txt` pins `pybamm==25.6.0` and `numpy==1.26.4`; the py312 environment has PyBaMM 26.8.0 and NumPy 2.5.2. The harness is verified on 26.8.0.
 
 ## Upstream repo notes

@@ -13,7 +13,7 @@ def render_event(event):
     stamp = _stamp(event)
 
     if kind == 'session_start':
-        parts = [f'{stamp} session_start', f"workdir={event.get('workdir')}", f"model={event.get('model')}", f"base_url={event.get('base_url')}"]
+        parts = [f'{stamp} session_start', f"workdir={event.get('workdir')}", f"model={event.get('model')}", f"effort={event.get('effort')}", f"base_url={event.get('base_url')}"]
         if event.get('skill'):
             parts.append(f"skill={event.get('skill')}")
         if event.get('bare'):

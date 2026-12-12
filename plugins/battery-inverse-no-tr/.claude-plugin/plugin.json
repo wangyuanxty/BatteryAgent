@@ -1,0 +1,5 @@
+{
+  "name": "battery-inverse-no-tr",
+  "description": "Ablation variant (battery-inverse-no-tr) of battery-inverse calibration.",
+  "version": "2.1.0"
+}
