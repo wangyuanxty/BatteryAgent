@@ -1,0 +1,50 @@
+This is BibTeX, Version 0.99d (TeX Live 2025)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: elsarticle-num.bst
+Database file #1: references.bib
+Warning--empty pages in olson2025ax
+Warning--empty pages in chen2026batterysimagent
+Warning--empty pages in zhang2024batteryml
+You've used 47 entries,
+            2952 wiz_defined-function locations,
+            972 strings with 16284 characters,
+and the built_in function-call counts, 15749 in all, are:
+= -- 1484
+> -- 689
+< -- 0
++ -- 261
+- -- 214
+* -- 1359
+:= -- 2241
+add.period$ -- 88
+call.type$ -- 47
+change.case$ -- 47
+chr.to.int$ -- 0
+cite$ -- 50
+duplicate$ -- 380
+empty$ -- 1609
+format.name$ -- 258
+if$ -- 3896
+int.to.chr$ -- 0
+int.to.str$ -- 47
+missing$ -- 45
+newline$ -- 190
+num.names$ -- 47
+pop$ -- 237
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 933
+stack$ -- 0
+substring$ -- 880
+swap$ -- 125
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 3
+while$ -- 105
+width$ -- 49
+write$ -- 464
+(There were 3 warnings)

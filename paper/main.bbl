@@ -1,0 +1,326 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{ramadesigan2012modeling}
+V.~Ramadesigan, P.~W.~C. Northrop, S.~De, S.~Santhanagopalan, R.~D. Braatz,
+  V.~R. Subramanian, Modeling and simulation of lithium-ion batteries from a
+  systems engineering perspective, Journal of The Electrochemical Society
+  159~(3) (2012) R31--R45.
+\newblock \href {https://doi.org/10.1149/2.018203jes}
+  {\path{doi:10.1149/2.018203jes}}.
+
+\bibitem{attia2025challenges}
+P.~M. Attia, E.~Moch, P.~K. Herring, Challenges and opportunities for
+  high-quality battery production at scale, Nature Communications 16~(1) (2025)
+  611.
+\newblock \href {https://doi.org/10.1038/s41467-025-55861-7}
+  {\path{doi:10.1038/s41467-025-55861-7}}.
+
+\bibitem{xu2023lithium}
+Z.~Xu, N.~Xie, H.~Diao, Lithium-ion battery state of health monitoring based on
+  an adaptive variable fractional order multivariate grey model, Energy 283
+  (2023) 129167.
+\newblock \href {https://doi.org/10.1016/j.energy.2023.129167}
+  {\path{doi:10.1016/j.energy.2023.129167}}.
+
+\bibitem{xu2024remaining}
+Z.~Xu, N.~Xie, K.~Li, Remaining useful life prediction for lithium-ion
+  batteries with an improved grey particle filter model, Journal of Energy
+  Storage 78 (2024) 110081.
+\newblock \href {https://doi.org/10.1016/j.est.2023.110081}
+  {\path{doi:10.1016/j.est.2023.110081}}.
+
+\bibitem{li2025hybrid}
+K.~Li, N.~Xie, H.~Li, A hybrid grey approach for battery remaining useful life
+  prediction considering capacity regeneration, Expert Systems with
+  Applications 274 (2025) 126905.
+\newblock \href {https://doi.org/10.1016/j.eswa.2025.126905}
+  {\path{doi:10.1016/j.eswa.2025.126905}}.
+
+\bibitem{doyle1993modeling}
+M.~Doyle, T.~F. Fuller, J.~Newman, Modeling of galvanostatic charge and
+  discharge of the lithium/polymer/insertion cell, Journal of The
+  Electrochemical Society 140~(6) (1993) 1526--1533.
+\newblock \href {https://doi.org/10.1149/1.2221597}
+  {\path{doi:10.1149/1.2221597}}.
+
+\bibitem{sulzer2021pybamm}
+V.~Sulzer, S.~G. Marquis, R.~Timms, M.~Robinson, S.~J. Chapman, {Python Battery
+  Mathematical Modelling (PyBaMM)}, Journal of Open Research Software 9~(1)
+  (2021) 14.
+\newblock \href {https://doi.org/10.5334/jors.309}
+  {\path{doi:10.5334/jors.309}}.
+
+\bibitem{safari2009multimodal}
+M.~Safari, M.~Morcrette, A.~Teyssot, C.~Delacourt, Multimodal physics-based
+  aging model for life prediction of {Li}-ion batteries, Journal of The
+  Electrochemical Society 156~(3) (2009) A145--A153.
+\newblock \href {https://doi.org/10.1149/1.3043429}
+  {\path{doi:10.1149/1.3043429}}.
+
+\bibitem{pinson2013theory}
+M.~B. Pinson, M.~Z. Bazant, Theory of {SEI} formation in rechargeable
+  batteries: capacity fade, accelerated aging and lifetime prediction, Journal
+  of The Electrochemical Society 160~(2) (2013) A243--A250.
+\newblock \href {https://doi.org/10.1149/2.044302jes}
+  {\path{doi:10.1149/2.044302jes}}.
+
+\bibitem{forman2012genetic}
+J.~C. Forman, S.~J. Moura, J.~L. Stein, H.~K. Fathy, Genetic identification and
+  {Fisher} identifiability analysis of the {Doyle--Fuller--Newman} model from
+  experimental cycling of a {LiFePO$_4$} cell, Journal of Power Sources 210
+  (2012) 263--275.
+\newblock \href {https://doi.org/10.1016/j.jpowsour.2012.03.009}
+  {\path{doi:10.1016/j.jpowsour.2012.03.009}}.
+
+\bibitem{rajabloo2016inverse}
+B.~Rajabloo, A.~Jokar, M.~D{\'e}silets, M.~Lacroix, An inverse method for
+  estimating the electrochemical parameters of lithium-ion batteries: {I}.
+  {Methodology}, Journal of The Electrochemical Society 163~(14) (2016)
+  A2876--A2886.
+\newblock \href {https://doi.org/10.1149/2.0191614jes}
+  {\path{doi:10.1149/2.0191614jes}}.
+
+\bibitem{chen2020development}
+C.-H. Chen, F.~Brosa~Planella, K.~O'Regan, D.~Gastol, W.~D. Widanage,
+  E.~Kendrick, Development of experimental techniques for parameterization of
+  multi-scale lithium-ion battery models, Journal of The Electrochemical
+  Society 167~(8) (2020) 080534.
+\newblock \href {https://doi.org/10.1149/1945-7111/ab9050}
+  {\path{doi:10.1149/1945-7111/ab9050}}.
+
+\bibitem{oregan2022thermal}
+K.~O'Regan, F.~Brosa~Planella, W.~D. Widanage, E.~Kendrick,
+  Thermal-electrochemical parameters of a high energy lithium-ion cylindrical
+  battery, Electrochimica Acta 425 (2022) 140700.
+\newblock \href {https://doi.org/10.1016/j.electacta.2022.140700}
+  {\path{doi:10.1016/j.electacta.2022.140700}}.
+
+\bibitem{ecker2015part1}
+M.~Ecker, T.~K.~D. Tran, P.~Dechent, S.~K{\"a}bitz, A.~Warnecke, D.~U. Sauer,
+  Parameterization of a physico-chemical model of a lithium-ion battery: {I}.
+  {Determination} of parameters, Journal of The Electrochemical Society 162~(9)
+  (2015) A1836--A1848.
+\newblock \href {https://doi.org/10.1149/2.0551509jes}
+  {\path{doi:10.1149/2.0551509jes}}.
+
+\bibitem{ecker2015part2}
+M.~Ecker, S.~K{\"a}bitz, I.~Laresgoiti, D.~U. Sauer, Parameterization of a
+  physico-chemical model of a lithium-ion battery: {II}. {Model} validation,
+  Journal of The Electrochemical Society 162~(9) (2015) A1849--A1857.
+\newblock \href {https://doi.org/10.1149/2.0541509jes}
+  {\path{doi:10.1149/2.0541509jes}}.
+
+\bibitem{prada2013simplified}
+E.~Prada, D.~Di~Domenico, Y.~Creff, J.~Bernard, V.~Sauvant-Moynot, F.~Huet, A
+  simplified electrochemical and thermal aging model of {LiFePO$_4$}-graphite
+  {Li}-ion batteries: power and capacity fade simulations, Journal of The
+  Electrochemical Society 160~(4) (2013) A616--A628.
+\newblock \href {https://doi.org/10.1149/2.053304jes}
+  {\path{doi:10.1149/2.053304jes}}.
+
+\bibitem{bizeray2019identifiability}
+A.~M. Bizeray, J.-H. Kim, S.~R. Duncan, D.~A. Howey, Identifiability and
+  parameter estimation of the single particle lithium-ion battery model, IEEE
+  Transactions on Control Systems Technology 27~(5) (2019) 1862--1877.
+\newblock \href {https://doi.org/10.1109/TCST.2018.2838097}
+  {\path{doi:10.1109/TCST.2018.2838097}}.
+
+\bibitem{marquis2019asymptotic}
+S.~G. Marquis, V.~Sulzer, R.~Timms, C.~P. Please, S.~J. Chapman, An asymptotic
+  derivation of a single particle model with electrolyte, Journal of The
+  Electrochemical Society 166~(15) (2019) A3693--A3706.
+\newblock \href {https://doi.org/10.1149/2.0341915jes}
+  {\path{doi:10.1149/2.0341915jes}}.
+
+\bibitem{zhang2014multi}
+L.~Zhang, L.-X. Wang, G.~Hinds, C.~Lyu, J.~Zheng, J.-F. Li, Multi-objective
+  optimization of lithium-ion battery model using genetic algorithm approach,
+  Journal of Power Sources 270 (2014) 367--378.
+\newblock \href {https://doi.org/10.1016/j.jpowsour.2014.07.110}
+  {\path{doi:10.1016/j.jpowsour.2014.07.110}}.
+
+\bibitem{blaifi2016enhanced}
+S.-A. Blaifi, S.~Moulahoum, {\.I}.~{\c{C}}olak, W.~Merrouche, An enhanced
+  dynamic model of battery using genetic algorithm suitable for photovoltaic
+  applications, Applied Energy 169 (2016) 888--898.
+\newblock \href {https://doi.org/10.1016/j.apenergy.2016.02.062}
+  {\path{doi:10.1016/j.apenergy.2016.02.062}}.
+
+\bibitem{hansen2019cmaes}
+N.~Hansen, Y.~Akimoto, P.~Baudis, {CMA-ES/pycma} on {GitHub} (2019).
+\newblock \href {https://doi.org/10.5281/zenodo.2559634}
+  {\path{doi:10.5281/zenodo.2559634}}.
+
+\bibitem{jiang2022fast}
+B.~Jiang, M.~D. Berliner, K.~Lai, P.~A. Asinger, H.~Zhao, P.~K. Herring, M.~Z.
+  Bazant, R.~D. Braatz, Fast charging design for lithium-ion batteries via
+  {Bayesian} optimization, Applied Energy 307 (2022) 118244.
+\newblock \href {https://doi.org/10.1016/j.apenergy.2021.118244}
+  {\path{doi:10.1016/j.apenergy.2021.118244}}.
+
+\bibitem{wang2023multi}
+X.~Wang, B.~Jiang, Multi-objective optimization for fast charging design of
+  lithium-ion batteries using constrained {Bayesian} optimization, Journal of
+  Power Sources 584 (2023) 233602.
+\newblock \href {https://doi.org/10.1016/j.jpowsour.2023.233602}
+  {\path{doi:10.1016/j.jpowsour.2023.233602}}.
+
+\bibitem{olson2025ax}
+M.~Olson, E.~Santorella, L.~C. Tiao, S.~Cakmak, D.~Eriksson, M.~Garrard,
+  S.~Daulton, M.~Balandat, E.~Bakshy, E.~Kashtelyan, Z.~J. Lin, S.~Ament,
+  B.~Beckerman, E.~Onofrey, P.~Igusti, C.~Lara, B.~Letham, C.~Cardoso, S.~S.
+  Shen, A.~C. Lin, M.~Grange, Ax: a platform for adaptive experimentation, in:
+  AutoML Conference ABCD Track, 2025.
+
+\bibitem{chen2026batterysimagent}
+J.~Chen, X.~Gui, S.~Fang, S.~Tao, S.~Zheng, W.~Liu, J.~Bian,
+  {Battery-Sim-Agent}: leveraging {LLM}-agent for inverse battery parameter
+  estimation, in: Proceedings of the 32nd ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining (KDD 2026), 2026, arXiv:2605.29560.
+\newblock \href {https://doi.org/10.1145/3770855.3818856}
+  {\path{doi:10.1145/3770855.3818856}}.
+
+\bibitem{levenberg1944method}
+K.~Levenberg, A method for the solution of certain non-linear problems in least
+  squares, Quarterly of Applied Mathematics 2~(2) (1944) 164--168.
+
+\bibitem{marquardt1963algorithm}
+D.~W. Marquardt, An algorithm for least-squares estimation of nonlinear
+  parameters, Journal of the Society for Industrial and Applied Mathematics
+  11~(2) (1963) 431--441.
+\newblock \href {https://doi.org/10.1137/0111030} {\path{doi:10.1137/0111030}}.
+
+\bibitem{wei2022unified}
+B.~Wei, N.~Xie, On unified framework for continuous-time grey models: an
+  integral matching perspective, Applied Mathematical Modelling 101 (2022)
+  432--452.
+\newblock \href {https://doi.org/10.1016/j.apm.2021.09.008}
+  {\path{doi:10.1016/j.apm.2021.09.008}}.
+
+\bibitem{conn2009introduction}
+A.~R. Conn, K.~Scheinberg, L.~N. Vicente, Introduction to Derivative-Free
+  Optimization, Society for Industrial and Applied Mathematics, Philadelphia,
+  PA, 2009.
+\newblock \href {https://doi.org/10.1137/1.9780898718768}
+  {\path{doi:10.1137/1.9780898718768}}.
+
+\bibitem{romanramirez2022doe}
+L.~A. Rom{\'a}n-Ram{\'i}rez, J.~Marco, Design of experiments applied to
+  lithium-ion batteries: a literature review, Applied Energy 320 (2022) 119305.
+\newblock \href {https://doi.org/10.1016/j.apenergy.2022.119305}
+  {\path{doi:10.1016/j.apenergy.2022.119305}}.
+
+\bibitem{park2018optimal}
+S.~Park, D.~Kato, Z.~T. Gima, R.~Klein, S.~J. Moura, Optimal experimental
+  design for parameterization of an electrochemical lithium-ion battery model,
+  Journal of The Electrochemical Society 165~(7) (2018) A1309--A1323.
+\newblock \href {https://doi.org/10.1149/2.0421807jes}
+  {\path{doi:10.1149/2.0421807jes}}.
+
+\bibitem{pozzi2019optimal}
+A.~Pozzi, G.~Ciaramella, S.~Volkwein, D.~M. Raimondo, Optimal design of
+  experiments for a lithium-ion cell: parameters identification of an
+  isothermal single particle model with electrolyte dynamics, Industrial \&
+  Engineering Chemistry Research 58~(3) (2019) 1286--1299.
+\newblock \href {https://doi.org/10.1021/acs.iecr.8b04580}
+  {\path{doi:10.1021/acs.iecr.8b04580}}.
+
+\bibitem{rothenberger2015genetic}
+M.~J. Rothenberger, D.~J. Docimo, M.~Ghanaatpishe, H.~K. Fathy, Genetic
+  optimization and experimental validation of a test cycle that maximizes
+  parameter identifiability for a {Li}-ion equivalent-circuit battery model,
+  Journal of Energy Storage 4 (2015) 156--166.
+\newblock \href {https://doi.org/10.1016/j.est.2015.10.004}
+  {\path{doi:10.1016/j.est.2015.10.004}}.
+
+\bibitem{nemhauser1978analysis}
+G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher, An analysis of approximations for
+  maximizing submodular set functions---{I}, Mathematical Programming 14~(1)
+  (1978) 265--294.
+\newblock \href {https://doi.org/10.1007/BF01588971}
+  {\path{doi:10.1007/BF01588971}}.
+
+\bibitem{zuo2025llm}
+W.~Zuo, H.~Zheng, T.~He, V.~Vishwanath, M.~K.~Y. Chan, R.~L. Stevens, K.~Amine,
+  G.-L. Xu, Large language models for batteries, Joule 9~(8) (2025) 102037.
+\newblock \href {https://doi.org/10.1016/j.joule.2025.102037}
+  {\path{doi:10.1016/j.joule.2025.102037}}.
+
+\bibitem{wei2025agentic}
+J.~Wei, Y.~Yang, X.~Zhang, Y.~Chen, X.~Zhuang, Z.~Gao, D.~Zhou, G.~Wang,
+  Z.~Gao, J.~Cao, et~al., From {AI} for science to agentic science: a survey on
+  autonomous scientific discovery, arXiv preprint arXiv:2508.14111 (2025).
+
+\bibitem{hu2025survey}
+M.~Hu, C.~Ma, W.~Li, W.~Xu, J.~Wu, J.~Hu, T.~Li, G.~Zhuang, J.~Liu, Y.~Lu,
+  et~al., A survey of scientific large language models: from data foundations
+  to agent frontiers, arXiv preprint arXiv:2508.21148 (2025).
+
+\bibitem{ni2024mechagents}
+B.~Ni, M.~J. Buehler, {MechAgents}: large language model multi-agent
+  collaborations can solve mechanics problems, generate new data, and integrate
+  knowledge, Extreme Mechanics Letters 67 (2024) 102131.
+\newblock \href {https://doi.org/10.1016/j.eml.2024.102131}
+  {\path{doi:10.1016/j.eml.2024.102131}}.
+
+\bibitem{memery2024simlm}
+S.~Memery, M.~Lapata, K.~Subr, {SimLM}: can language models infer parameters of
+  physical systems?, arXiv preprint arXiv:2312.14215 (2024).
+\newblock \href {https://doi.org/10.48550/arXiv.2312.14215}
+  {\path{doi:10.48550/arXiv.2312.14215}}.
+
+\bibitem{xu2024cobol}
+W.~Xu, M.~Adachi, C.~N. Jones, M.~A. Osborne, Principled {Bayesian}
+  optimisation in collaboration with human experts, arXiv preprint
+  arXiv:2410.10452 (2024).
+\newblock \href {https://doi.org/10.48550/arXiv.2410.10452}
+  {\path{doi:10.48550/arXiv.2410.10452}}.
+
+\bibitem{he2011prognostics}
+W.~He, N.~Williard, M.~Osterman, M.~Pecht, Prognostics of lithium-ion batteries
+  based on {Dempster--Shafer} theory and the {Bayesian} {Monte Carlo} method,
+  Journal of Power Sources 196~(23) (2011) 10314--10321.
+\newblock \href {https://doi.org/10.1016/j.jpowsour.2011.08.040}
+  {\path{doi:10.1016/j.jpowsour.2011.08.040}}.
+
+\bibitem{xing2013ensemble}
+Y.~Xing, E.~W.~M. Ma, K.-L. Tsui, M.~Pecht, An ensemble model for predicting
+  the remaining useful performance of lithium-ion batteries, Microelectronics
+  Reliability 53~(6) (2013) 811--820.
+\newblock \href {https://doi.org/10.1016/j.microrel.2012.12.003}
+  {\path{doi:10.1016/j.microrel.2012.12.003}}.
+
+\bibitem{zhang2024batteryml}
+H.~Zhang, X.~Gui, S.~Zheng, Z.~Lu, Y.~Li, J.~Bian, {BatteryML}: an open-source
+  platform for machine learning on battery degradation, in: The Twelfth
+  International Conference on Learning Representations (ICLR), 2024.
+
+\bibitem{saha2007battery}
+B.~Saha, K.~Goebel, Battery data set, NASA Ames Prognostics Data Repository,
+  NASA Ames Research Center (2007).
+
+\bibitem{howey2017oxford}
+D.~A. Howey, C.~R. Birkl, Oxford battery degradation dataset 1, University of
+  Oxford, Bodleian Libraries Repository (2017).
+\newblock \href {https://doi.org/10.5287/BODLEIAN:KO2KDMYGG}
+  {\path{doi:10.5287/BODLEIAN:KO2KDMYGG}}.
+
+\bibitem{birkl2017degradation}
+C.~R. Birkl, M.~R. Roberts, E.~McTurk, P.~G. Bruce, D.~A. Howey, Degradation
+  diagnostics for lithium ion cells, Journal of Power Sources 341 (2017)
+  373--386.
+\newblock \href {https://doi.org/10.1016/j.jpowsour.2016.12.011}
+  {\path{doi:10.1016/j.jpowsour.2016.12.011}}.
+
+\bibitem{openai2025gptoss}
+{OpenAI}, gpt-oss-120b \& gpt-oss-20b model card, arXiv preprint
+  arXiv:2508.10925 (2025).
+\newblock \href {https://doi.org/10.48550/arXiv.2508.10925}
+  {\path{doi:10.48550/arXiv.2508.10925}}.
+
+\end{thebibliography}

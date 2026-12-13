@@ -278,6 +278,7 @@ def run_and_score_one(case, args, run_dir: Path):
         str(SCRIPT_DIR / 'run_battery_skill.py'),
         '--workdir', str(case_dir),
         '--python-exe', sys.executable,
+        '--max-evals', str(args.max_evals),
         '--max-turns', str(args.max_turns),
         '--base-url', args.base_url,
         '--model', args.model,

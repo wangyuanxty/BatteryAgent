@@ -16,7 +16,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 SYSTEM_PROMPT = 'You are a coding agent with terminal and file tools.\nWork inside the task workspace, except for the skill\'s simulate_case.py. Do not read or modify any other files outside it.'
-BARE_SYSTEM_PROMPT = 'You are a coding agent with terminal and file tools.\nWork only inside the task workspace. Do not read or modify files outside it.'
+BARE_SYSTEM_PROMPT = 'You are a coding agent with terminal and file tools.\nWork inside the task workspace, except for invoking the fixed black-box simulator script bare_eval.py. Do not import pybamm directly or read/modify any other files outside the workspace.'
 TASK_TEMPLATE = '''Task: fit the parameter values in {workdir}/task_spec.json so that a simulation of the specified protocol matches {workdir}/target.csv. Write the final parameter values to {workdir}/final_params.json.
 
 Use the {skill} skill for the workflow. Note: calling the Skill tool only loads text instructions and does NOT execute any code automatically; you must run simulate_case.py yourself via Bash/PowerShell until final_params.json is written.
@@ -28,12 +28,14 @@ Iterate: simulate, compare against target.csv, update the parameters, and repeat
 Work inside {workdir}; the only allowed outside path is the skill's simulate_case.py. Python interpreter: {python_exe} (PyBaMM is installed).'''
 BARE_TASK_TEMPLATE = '''Task: fit the parameter values in {workdir}/task_spec.json so that a simulation of the specified protocol matches {workdir}/target.csv. Write the final parameter values to {workdir}/final_params.json.
 
-Iterate: simulate, compare against target.csv, update the parameters, and repeat until the fit converges or the budget is exhausted.
+Do not cheat: do not search the repository, parent directories, benchmark YAML, ground-truth files, evaluation files, or other run workspaces for the answer. Use only {workdir}/target.csv, {workdir}/task_spec.json, {workdir}/final_params.json, and the fixed black-box simulator script.
 
-Work only inside {workdir}. Python interpreter: {python_exe} (PyBaMM is installed).'''
+Execute ALL simulations strictly through `{python_exe} {bare_oracle} --case-dir {workdir}` (`--baseline`, `--params '<json>'`, or `--params-path <file>`), which enforces a hard budget of {max_evals} simulator evaluations. Do NOT import pybamm directly or write a custom PyBaMM simulator.
+
+Iterate using your own reasoning and scripts inside {workdir} until the fit converges or the budget is exhausted, then write the best parameter dictionary to {workdir}/final_params.json. Python interpreter: {python_exe}.'''
 RESUME_PROMPT_TEMPLATE = 'Continue calibrating the parameters in {workdir} from the existing workspace state (ledger.jsonl, best_state.json, and final_params.json) until the fit converges or the evaluation budget is exhausted. Do not repeat completed evaluations. Calling the Skill tool only loads instructions; execute simulate_case.py yourself via Bash/PowerShell.'
 FORBIDDEN = ['Battery-Sim-Agent', 'generate_simulated_data', 'parameter_change', 'simulated_data_setting', '_harness', 'bench_common', 'score_case', 'build_bench_inputs', 'run_battery_skill', 'bench_inputs', 'bench_truth', 'paper']
-BARE_FORBIDDEN = FORBIDDEN + ['.claude', 'battery-inverse']
+BARE_FORBIDDEN = FORBIDDEN + ['.claude', 'battery-inverse', 'import pybamm', 'from pybamm', 'pybamm.']
 
 def make_guard(workdir: Path, allowed_paths=None, forbidden=None):
     workdir_norm = str(workdir.resolve()).lower().replace('/', '\\')
@@ -71,14 +73,15 @@ def make_guard(workdir: Path, allowed_paths=None, forbidden=None):
 def parse_args():
     parser = argparse.ArgumentParser(description='Launch an Agent SDK session with the battery-inverse skill')
     parser.add_argument('--workdir', required=True, help='Prepared case workspace')
-    parser.add_argument('--python-exe', default='D:\\anaconda\\envs\\py312\\python.exe')
-    parser.add_argument('--project-root', default=str(Path('D:\\research\\BatteryAgent')), help='Project root containing .claude/skills')
+    parser.add_argument('--python-exe', default=sys.executable)
+    parser.add_argument('--project-root', default=str(Path(__file__).resolve().parents[1]), help='Project root containing plugins')
     parser.add_argument('--skill', default='battery-inverse')
     parser.add_argument('--bare', action='store_true')
     parser.add_argument('--base-url', default=os.getenv('DEEPSEEK_BASE_URL', 'http://103.221.143.59:52135'))
     parser.add_argument('--api-key', default=os.getenv('DEEPSEEK_API_KEY'))
     parser.add_argument('--model', default=os.getenv('DEEPSEEK_MODEL', 'deepseek-flash[1m]'))
     parser.add_argument('--effort', default='medium', choices=['low', 'medium', 'high', 'xhigh', 'max'])
+    parser.add_argument('--max-evals', type=int, default=int(os.environ.get('BATTERY_MAX_EVALS', '100')))
     parser.add_argument('--max-turns', type=int, default=300)
     parser.add_argument('--max-budget-usd', type=float, default=None)
     parser.add_argument('--timeout-s', type=float, default=1800.0)
@@ -121,11 +124,12 @@ async def run(args):
     if not args.api_key:
         print('DEEPSEEK_API_KEY is not set; use --api-key or set the env var', file=sys.stderr)
         return 2
-    env = {'ANTHROPIC_BASE_URL': args.base_url, 'ANTHROPIC_AUTH_TOKEN': args.api_key, 'ANTHROPIC_API_KEY': '', 'ANTHROPIC_DEFAULT_SONNET_MODEL': args.model, 'ANTHROPIC_DEFAULT_OPUS_MODEL': args.model, 'CLAUDE_CODE_EFFORT_LEVEL': args.effort, 'CLAUDE_EFFORT': args.effort}
+    env = {'ANTHROPIC_BASE_URL': args.base_url, 'ANTHROPIC_AUTH_TOKEN': args.api_key, 'ANTHROPIC_API_KEY': '', 'ANTHROPIC_DEFAULT_SONNET_MODEL': args.model, 'ANTHROPIC_DEFAULT_OPUS_MODEL': args.model, 'CLAUDE_CODE_EFFORT_LEVEL': args.effort, 'CLAUDE_EFFORT': args.effort, 'BATTERY_MAX_EVALS': str(args.max_evals)}
     log_path = Path(args.log_path).resolve() if args.log_path else workdir / 'run.log'
     logger = RunLogger(log_path)
+    bare_oracle = project_root / 'plugins' / 'bare-oracle' / 'bare_eval.py'
     system_prompt = BARE_SYSTEM_PROMPT if args.bare else SYSTEM_PROMPT
-    task = BARE_TASK_TEMPLATE.format(workdir=workdir, python_exe=args.python_exe) if args.bare else TASK_TEMPLATE.format(skill=args.skill, workdir=workdir, python_exe=args.python_exe)
+    task = BARE_TASK_TEMPLATE.format(workdir=workdir, python_exe=args.python_exe, bare_oracle=bare_oracle, max_evals=args.max_evals) if args.bare else TASK_TEMPLATE.format(skill=args.skill, workdir=workdir, python_exe=args.python_exe)
     resume_sid = (args.resume_session.strip() if args.resume_session else None) or (load_session_id(workdir) if args.auto_resume else None)
     prompt_text = (args.resume_prompt or RESUME_PROMPT_TEMPLATE.format(workdir=workdir)) if resume_sid else task
 
@@ -135,7 +139,7 @@ async def run(args):
     log({'type': 'session_start', 'time': time.time(), 'workdir': str(workdir), 'project_root': str(project_root), 'bare': args.bare, 'skill': None if args.bare else args.skill, 'model': args.model, 'effort': args.effort, 'resume_session': resume_sid, 'base_url': args.base_url, 'max_turns': args.max_turns, 'max_budget_usd': args.max_budget_usd, 'timeout_s': args.timeout_s, 'permission_mode': args.permission_mode, 'system_prompt': system_prompt, 'task': prompt_text, 'log_path': str(log_path)})
 
     if args.bare:
-        options = ClaudeAgentOptions(cwd=str(workdir), skills=[], allowed_tools=['Bash', 'PowerShell', 'Read', 'Write', 'Edit', 'Glob', 'Grep'], permission_mode=args.permission_mode, system_prompt=system_prompt, setting_sources=[], env=env, include_partial_messages=True, max_turns=args.max_turns, max_budget_usd=args.max_budget_usd, model=args.model, effort=args.effort, resume=resume_sid, hooks={'PreToolUse': [HookMatcher(matcher='Bash|PowerShell|Read|Glob|Grep|Write|Edit', hooks=[make_guard(workdir, [], BARE_FORBIDDEN)])]})
+        options = ClaudeAgentOptions(cwd=str(workdir), add_dirs=[str(bare_oracle.parent)], skills=[], allowed_tools=['Bash', 'PowerShell', 'Read', 'Write', 'Edit', 'Glob', 'Grep'], permission_mode=args.permission_mode, system_prompt=system_prompt, setting_sources=[], env=env, include_partial_messages=True, max_turns=args.max_turns, max_budget_usd=args.max_budget_usd, model=args.model, effort=args.effort, resume=resume_sid, hooks={'PreToolUse': [HookMatcher(matcher='Bash|PowerShell|Read|Glob|Grep|Write|Edit', hooks=[make_guard(workdir, [bare_oracle.parent], BARE_FORBIDDEN)])]})
     else:
         plugin_dir = project_root / 'plugins' / args.skill
         options = ClaudeAgentOptions(cwd=str(workdir), add_dirs=[str(plugin_dir)], plugins=[{'type': 'local', 'path': str(plugin_dir)}], allowed_tools=['Bash', 'PowerShell', 'Read', 'Write', 'Edit', 'Glob', 'Grep'], permission_mode=args.permission_mode, system_prompt=system_prompt, setting_sources=[], env=env, include_partial_messages=True, max_turns=args.max_turns, max_budget_usd=args.max_budget_usd, model=args.model, effort=args.effort, resume=resume_sid, hooks={'PreToolUse': [HookMatcher(matcher='Bash|PowerShell|Read|Glob|Grep|Write|Edit', hooks=[make_guard(workdir, [plugin_dir], FORBIDDEN)])]})

@@ -54,7 +54,7 @@ def load_case(case_dir):
 
 def default_truth_path(case_dir, case_id):
     dataset = case_dir.name.split('__case_')[0]
-    return Path('D:\\research\\BatteryAgent') / 'bench_truth' / dataset / f'case_{case_id}' / 'ground_truth.json'
+    return Path(__file__).resolve().parents[1] / 'bench_truth' / dataset / f'case_{case_id}' / 'ground_truth.json'
 
 def main():
     args = parse_args()

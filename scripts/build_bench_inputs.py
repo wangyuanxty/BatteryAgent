@@ -12,8 +12,8 @@ import bench_common as B
 def parse_args():
     parser = argparse.ArgumentParser(description='Build immutable agent inputs and hidden truth')
     parser.add_argument('--yaml-path', default=str(B.REPO / 'generate_simulated_data' / 'output' / 'simulated_data_setting_single_new_filtered.yaml'))
-    parser.add_argument('--output-root', default=str(Path('D:\\research\\BatteryAgent') / 'bench_inputs'))
-    parser.add_argument('--truth-root', default=str(Path('D:\\research\\BatteryAgent') / 'bench_truth'))
+    parser.add_argument('--output-root', default=str(Path(__file__).resolve().parents[1] / 'bench_inputs'))
+    parser.add_argument('--truth-root', default=str(Path(__file__).resolve().parents[1] / 'bench_truth'))
     parser.add_argument('--test-id', type=int, default=1)
     parser.add_argument('--test-ids', default=None)
     parser.add_argument('--all', action='store_true')

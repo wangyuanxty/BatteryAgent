@@ -1,0 +1,133 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{txfonts}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{cBlue}{HTML}{0072B2}
+\definecolor{cBlueBg}{HTML}{F0F7FC}
+\definecolor{cTeal}{HTML}{009E73}
+\definecolor{cTealBg}{HTML}{EEF9F5}
+\definecolor{cAmber}{HTML}{C96A00}
+\definecolor{cAmberBg}{HTML}{FFF8EC}
+\definecolor{cPurple}{HTML}{6D28D9}
+\definecolor{cPurpleBg}{HTML}{F6F2FF}
+\definecolor{cCrimson}{HTML}{BE185D}
+\definecolor{cCrimsonBg}{HTML}{FDF2F7}
+\definecolor{cSlate}{HTML}{1F2937}
+\definecolor{cGrayBg}{HTML}{F8FAFC}
+\definecolor{cGrayBd}{HTML}{CBD5E1}
+
+\tikzset{
+  banner/.style={
+    draw=cGrayBd, fill=cGrayBg, rounded corners=5pt, line width=0.9pt,
+    text width=18.2cm, align=center, inner sep=7pt
+  },
+  card/.style={
+    draw=#1, fill=#1Bg, rounded corners=5pt, line width=1.1pt,
+    text width=4.65cm, minimum height=2.45cm, align=left,
+    inner xsep=8pt, inner ysep=6.5pt, font=\footnotesize
+  },
+  carddashed/.style={
+    draw=#1, fill=#1Bg, rounded corners=5pt, line width=1.1pt, dashed,
+    text width=4.65cm, minimum height=2.45cm, align=left,
+    inner xsep=8pt, inner ysep=6.5pt, font=\footnotesize
+  },
+  flow/.style={
+    ->, >={Stealth[length=6pt,width=4.5pt]}, line width=1.25pt, rounded corners=6pt
+  },
+  flowdashed/.style={
+    ->, >={Stealth[length=6pt,width=4.5pt]}, line width=1.25pt, dashed, rounded corners=6pt
+  },
+  elabel/.style={
+    font=\scriptsize\bfseries, fill=white, inner sep=2pt, rounded corners=2pt, align=center
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\rmfamily]
+
+% Top Banner
+\node[banner] (banner) at (0, 4.15) {%
+  {\small\bfseries\color{cSlate} Doubly Constrained Inverse Calibration in Scale-Invariant Log-Ratio Space}\\[3pt]
+  {\footnotesize\color{cSlate}
+    $z_i = \log\!\left(\dfrac{\theta_i}{\theta_{i,0}}\right), \qquad
+     z^\star = \arg\min\limits_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z), \qquad
+     \mathcal{L}(z) = \mathrm{MAPE}_Q + \mathrm{MAPE}_I + \mathrm{MAPE}_V, \qquad
+     y(z) = \log\big(1 + \mathcal{L}(z)\big)$%
+  }%
+};
+
+% Top Row Cards (gaps = 2.05 cm between cards)
+\node[card=cBlue] (llm) at (-7.0, 1.50) {%
+  \textbf{\small\color{cBlue} LLM Physical Reasoner}\\[3pt]
+  \hrule height 0.5pt\vspace{4pt}
+  $\bullet$ Causal attribution over $\Phi(Y)$\\
+  $\bullet$ Select active subspace $S_t$ ($|S_t|\le 3$)\\
+  $\bullet$ Confounded-pair \& branch logic\\
+  $\bullet$ Regime-aware step \& stop control
+};
+
+\node[card=cTeal, text width=4.85cm] (op3) at (0.0, 1.50) {%
+  \textbf{\small\color{cTeal} Operator 3: Trust-Region Refiner}\\[3pt]
+  \hrule height 0.5pt\vspace{4pt}
+  $\bullet$ Subspace LM ($\mu \in \{0.05, 0.5\}$) on $\hat{J}_{t,S_t}$\\
+  $\bullet$ Log-MAPE surrogate $y(z)$ [Thm.~2]\\
+  $\bullet$ Full-dim LM \& branch restart ($z=0$)\\
+  $\bullet$ DAE crash bisection ($\alpha \in \{0.5, 0.25\}$)
+};
+
+\node[card=cAmber] (op1) at (7.0, 1.50) {%
+  \textbf{\small\color{cAmber} Operator 1: Feasibility \& Ledger}\\[3pt]
+  \hrule height 0.5pt\vspace{4pt}
+  $\bullet$ Exact projection $\Pi_{\mathcal{C}}(z)$ [Prop.~1]\\
+  $\bullet$ PyBaMM DFN solver ($B \le 100$)\\
+  $\bullet$ Feature map $\Phi(Y)\in\mathbb{R}^9$ / $\Phi_{\text{deg}}\in\mathbb{R}^{22}$\\
+  $\bullet$ Strict No-Harm $z_t^{\text{best}}$ lock [Thm.~1]
+};
+
+% Bottom Row Cards (vertical gap = 1.65 cm cleanly separating Op1 and Op4)
+\node[card=cPurple, text width=4.85cm] (op2) at (0.0, -2.55) {%
+  \textbf{\small\color{cPurple} Operator 2: Jacobian \& FIM}\\[3pt]
+  \hrule height 0.5pt\vspace{4pt}
+  $\bullet$ Weighted ridge $\hat{J}_t$ ($\lambda=10^{-3}$)\\
+  $\bullet$ Local empirical FIM $F_t = \hat{J}_t^\top \hat{J}_t$\\
+  $\bullet$ $\mathrm{rank}_{\text{eff}}$, $\kappa(\hat{J}_t)$, collinearity $|\cos|\ge 0.88$\\
+  $\bullet$ Four-state regime classification
+};
+
+\node[carddashed=cCrimson] (op4) at (7.0, -2.55) {%
+  \textbf{\small\color{cCrimson} Operator 4: Active Protocol}\\[3pt]
+  \hrule height 0.5pt\vspace{4pt}
+  $\bullet$ \emph{In-silico} $\hat{J}^{(p)}(z_t^{\text{best}})$ ($d+1$ sims, 0 lab)\\
+  $\bullet$ $\max_{p}\log\det(F_t + \hat{J}^{(p)\top}\hat{J}^{(p)} + \epsilon I_d)$\\
+  $\bullet$ $(1-1/e)$ submodular gain [Thm.~3]\\
+  $\bullet$ Breaks single-protocol equifinality
+};
+
+% Connectors
+\draw[flow, color=cBlue] (llm.east) -- (op3.west)
+  node[midway, above=3pt, elabel, text=cBlue] {Select $S_t$, mode};
+
+\draw[flow, color=cTeal] (op3.east) -- (op1.west)
+  node[midway, above=3pt, elabel, text=cTeal] {Projected $z_{\text{cand}}$};
+
+\draw[flow, color=cPurple] (op2.north) -- (op3.south)
+  node[midway, right=4pt, elabel, text=cPurple] {$\hat{J}_t,\, r_t^{\text{best}}$};
+
+% Op1 -> Op2: orthogonal path strictly inside corridor above Op4, dropping down in the middle gap
+\draw[flow, color=cAmber]
+  (op1.south) -- ++(0, -0.55) -| ($(op2.east) + (0.72, 0.45)$) -- ($(op2.east) + (0, 0.45)$);
+\node[elabel, text=cAmber] at (5.35, -0.28) {Ledger $\mathcal{D}_t,\, r_t$};
+
+% Op2 -> LLM: orthogonal rounded elbow
+\draw[flow, color=cPurple]
+  (op2.west) -| (llm.south);
+\node[elabel, text=cPurple] at (-4.95, -2.55) {Diagnostic report\\[-1pt]{\scriptsize\normalfont ($\hat{J}_t, F_t$, collinearity, regime)}};
+
+% Op2 -> Op4: dashed horizontal arrow strictly below Op1 -> Op2 entry
+\draw[flowdashed, color=cCrimson]
+  ($(op2.east) + (0, -0.45)$) -- ($(op4.west) + (0, -0.45)$)
+  node[midway, below=3pt, elabel, text=cCrimson] {$F_t,\, z_t^{\text{best}}$\\[-1pt]{\scriptsize\normalfont (Phase 2)}};
+
+\end{tikzpicture}
+\end{document}

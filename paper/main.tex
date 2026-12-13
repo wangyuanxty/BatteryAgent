@@ -1,0 +1,681 @@
+\documentclass[preprint,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+
+\makeatletter
+\renewenvironment{highlights}{%
+  \global\elsprelimpagehltrue%
+  \global\setbox\elsarticlehighlightsbox=\vbox\bgroup
+  \hsize=\textwidth\linewidth=\textwidth\columnwidth=\textwidth%
+  \def\baselinestretch{1}%
+  \noindent\unskip{\Large\@elsarticlehighlightstitle}%
+  \par\vskip12pt\noindent\unskip\ignorespaces\textbf{\@title}%
+  \ifx\elsprelimauthors\@empty\relax\else%
+    \par\vskip6pt\noindent\unskip\ignorespaces%
+    \ifdoubleblind\vspace*{2pc}\else\elsprelimauthors\fi%
+  \fi%
+  \par\medskip\noindent\unskip\ignorespaces
+  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,parsep=0pt,topsep=4pt]
+}{%
+  \end{itemize}%
+  \egroup%
+}
+\def\elsarticleprelims{%
+  \ifelsprelimpagegrabs\relax%
+    \onecolumn\thispagestyle{empty}%
+    \noindent\box\elsarticlegrabsbox%
+    \clearpage\twocolumn%
+  \fi%
+  \ifelsprelimpagehl\relax%
+    \onecolumn\thispagestyle{empty}%
+    \noindent\box\elsarticlehighlightsbox%
+    \clearpage\twocolumn%
+    \setcounter{page}{1}%
+  \fi%
+}
+\makeatother
+
+\journal{Applied Energy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Physics-Constrained, Sensitivity-Guided Hybrid Reasoning and Trust-Region Calibration for Electrochemical Battery Digital Twins}
+
+\author[1]{Yuan Wang}
+\author[1]{Naiming Xie\corref{cor1}}
+\ead{xienaiming@nuaa.edu.cn}
+\author[2]{Mingshan Li}
+\cortext[cor1]{Corresponding author.}
+\address[1]{College of Economics and Management, Nanjing University of Aeronautics and Astronautics, 29 Jiangjun Avenue, Nanjing 211106, China}
+\address[2]{Guangdong University of Petrochemical Technology, 139 Guanduer Rd, Maoming 525011, China}
+
+\begin{highlights}
+\item Hybrid solver cuts 200-case DFN median MAPE 4.9x (0.53\%) and mean 13.1x (1.98\%).
+\item Formal feasibility, strict no-harm, and submodular D-optimal proofs established.
+\item Regime ablations map scalar vs coupled bounds against coding agents (n=40).
+\item On 40 coupled 9D NMC811 cells, hybrid calibration wins 26/40 (p=0.0044).
+\item Fisher D-optimal protocols halve held-out error across 20 cells (p=0.0152).
+\end{highlights}
+
+\begin{abstract}
+Calibrating physics-based Doyle--Fuller--Newman (DFN) battery digital twins from macroscopic terminal measurements is a strongly coupled, ill-posed inverse problem plagued by multi-scale parameter sensitivities, implicit differential-algebraic equation (DAE) solver crashes, and single-protocol equifinality. Recent Large Language Model (LLM) agent approaches reframe calibration as hypothesis-driven reasoning, yet still lack formal feasibility or non-degradation guarantees, rely on ungrounded trial updates without local curvature refinement, and cannot select informative diagnostic experiments. Here, we present a physics-constrained, sensitivity-guided neuro-symbolic calibration framework that couples a single LLM physical reasoner with four deterministic mathematical operators in scale-invariant log-ratio coordinates: (1) a hard feasibility projection gate with strict no-harm incumbent tracking; (2) Gaussian-weighted empirical Jacobian ($\hat{J}_t$) and Fisher Information Matrix ($F_t$) diagnostics linking a 9D electrochemical feature map $\Phi(Y)$ to parameter coupling; (3) a subspace Levenberg--Marquardt and log-MAPE trust-region refiner with DAE crash bisection and equifinality escape; and (4) an \emph{in-silico} Fisher D-optimal active protocol selector. We establish formal guarantees for unconditional physical admissibility (Proposition~1), probability-1 strict incumbent monotonicity (Theorem~1), asymptotic first-order stationarity of the safeguarded trust-region backbone (Theorem~2), and $(1-1/e)$ monotone submodular optimality for active protocol selection (Theorem~3). Across 200 first-cycle DFN tasks spanning five chemistries, our framework reduces 10\%-trimmed mean total MAPE 6.1-fold ($1.040\%$ vs.\ $6.379\%$), median MAPE 4.9-fold ($0.530\%$ vs.\ $2.581\%$), and full-sample mean MAPE 13.1-fold ($1.980\%$ vs.\ $25.930\%$, winning $175/200$ cases, $p=5.24\times 10^{-27}$) over matched-effort \emph{Battery-Sim-Agent}, while eliminating $>50\%$ failures ($0/200$ vs.\ $22/200$), eliminating no-harm violations ($0$ vs.\ $6$), and using $26.2\%$ fewer simulations ($73.8$ vs.\ $100.1$). On 200-cycle solid-electrolyte interphase (SEI) degradation and 9 commercial cells (CALCE, NASA, Oxford), it achieves $0.2775\%$ (medium) / $0.0000\%$ (max) SEI MAPE and $48.69\%$ mean / $26.47\%$ median real-cell parameter MAPE (eliminating $>100\%$ collapses, $0/9$ vs.\ $2/9$ for unconstrained coding agents, while revealing systematic isothermal-DFN mismatch on NASA cells). Physically isolated ablations against budget-matched numerical coding agents map a regime-dependent performance boundary: unconstrained coding agents excel on smooth 1D root-finding ($0.060\%$ vs.\ $1.385\%$), whereas across all $40$ coupled 9D NMC811 tasks our hybrid solver dominates ($4.437\%$ vs.\ $10.076\%$ mean, $1.981\%$ vs.\ $3.272\%$ median, winning $26/40$, $p=0.0044$; and $6.160\%$ vs.\ $15.911\%$ on stiff \texttt{ORegan2022}, $p=0.0032$), with Jacobian/FIM structure preventing $>30\%$ failures ($0/20$ vs.\ $5/20$, Fisher $p=0.0471$). Finally, across $20$ five-chemistry cells, Fisher D-optimal second-protocol selection cuts unseen C-rate extrapolation MAPE from $45.16\%$ (single protocol, $p=0.0152$) and $52.30\%$ (random, $p=0.0333$) to $22.34\%$ ($12.15\%$ median) with zero physical pre-trials.
+\end{abstract}
+
+\begin{keyword}
+Lithium-ion battery \sep Digital twin \sep Doyle--Fuller--Newman model \sep Physics-informed LLM agent \sep Derivative-free trust-region optimization \sep Fisher D-optimal design
+\end{keyword}
+
+\end{frontmatter}
+
+\section*{Nomenclature}
+\noindent{\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Symbol / Unit & Definition \\
+\midrule
+DFN / SEI & Doyle--Fuller--Newman model / Solid--electrolyte interphase \\
+BBO / FIM & Black-box optimization / Empirical Fisher information matrix \\
+$\theta, \theta_0 \in \mathbb{R}_+^d$ & Microscopic DFN parameters and prior ($d \in \{6,9,10\}$) \\
+$z \in \mathbb{R}^d$ & Log-ratio coordinates, $z_i = \log(\theta_i / \theta_{i,0})$ \\
+$\mathcal{C} \subset \mathbb{R}^d, \Pi_{\mathcal{C}}$ & Physical box constraint set and Euclidean projection \\
+$\Omega_{\text{DAE}} \subseteq \mathcal{C}$ & Implicit DAE solver convergence domain \\
+$Y^{\text{obs}}, Y^{\text{sim}}(z)$ & Observed and simulated $(t, I, V, Q)$ trajectories \\
+$\Phi(Y) \in \mathbb{R}^m$ & Electrochemical feature vector ($m=9$ cycle, $m=22$ SEI) \\
+$r(z), s_\Phi \in \mathbb{R}^m$ & Scale-normalized feature residual and scale vector \\
+$\mathcal{L}(z), y(z)$ & Loss $\text{MAPE}_Q + \text{MAPE}_I + \text{MAPE}_V$ and $\log(1+\mathcal{L}(z))$ \\
+$\mathcal{D}_t, c_k \in \{0,1\}$ & Persistent ledger through eval $t$ and solver convergence flag \\
+$z_t^{\text{best}}$ & Strict feasible incumbent minimizing $\mathcal{L}(z)$ \\
+$\hat{J}_t, F_t$ & Empirical ridge Jacobian ($\mathbb{R}^{m\times d}$) and FIM ($\hat{J}_t^\top \hat{J}_t$) \\
+$S_t, \Delta_t$ & Active subspace ($|S_t|\le 3$) and trust-region radius \\
+$\mathcal{P}_{\text{pool}}, \mathcal{P}_{\text{obs}}$ & Candidate protocol pool and observed protocol set \\
+\bottomrule
+\end{tabularx}}
+
+\section{Introduction}
+
+Physics-based electrochemical digital twins are foundational to next-generation battery design, fast-charging synthesis, state-of-health diagnostics, and manufacturing quality control \cite{ramadesigan2012modeling,attia2025challenges}. While empirical and grey-system prognostic models track macroscopic capacity fade and remaining useful life directly from cycling indicators \cite{xu2023lithium,xu2024remaining,li2025hybrid}, deeper mechanistic insight and cross-protocol generalization require high-fidelity virtual replicas built upon the Doyle--Fuller--Newman (DFN) pseudo-two-dimensional (P2D) model \cite{doyle1993modeling}, discretized in open-source frameworks such as PyBaMM \cite{sulzer2021pybamm}. Yet deploying a DFN twin for an unseen or aged commercial cell hinges on solving a challenging inverse problem: recovering unmeasured internal microscopic parameters $\theta \in \mathbb{R}_+^d$---including particle radii, electrode thicknesses, porosities, Bruggeman tortuosity exponents, separator geometry, and solid--electrolyte interphase (SEI) kinetic rates \cite{safari2009multimodal,pinson2013theory}---solely from macroscopic terminal time series of voltage $V(t)$, current $I(t)$, and discharge capacity $Q(t)$ \cite{forman2012genetic,rajabloo2016inverse}. Direct destructive teardown requires specialized electrochemical characterization \cite{chen2020development,oregan2022thermal,ecker2015part1,ecker2015part2,prada2013simplified}, whereas inverse fitting must confront severe multi-scale ill-conditioning (spanning $10^{-18}\text{ m}^2\text{s}^{-1}$ SEI diffusivities to $O(1)$ dimensionless exponents), hard differential-algebraic equation (DAE) solver crashes near stoichiometry or concentration singularities, and pronounced non-identifiability across single operating protocols \cite{bizeray2019identifiability,marquis2019asymptotic}.
+
+A substantial body of research addresses DFN parameter identification through sensitivity analysis and classical derivative-free optimization. Forman et al.\ \cite{forman2012genetic} coupled genetic algorithms with local Fisher information matrix (FIM) analysis on a $\mathrm{LiFePO}_4$ cell, demonstrating that only a subset of microscopic parameters are practically identifiable from standard cycling. Bizeray et al.\ \cite{bizeray2019identifiability} formalized structural and practical parameter groupings in reduced electrochemical models, while evolutionary algorithms \cite{zhang2014multi,blaifi2016enhanced}, CMA-ES \cite{hansen2019cmaes}, and constrained Bayesian optimization \cite{jiang2022fast,wang2023multi,olson2025ax} treat the simulator as a black-box oracle over bounded physical boxes. Although flexible, black-box optimization (BBO) discards the rich internal structure of voltage plateaus, constant-current/constant-voltage (CC--CV) phase transitions, and end-of-discharge diffusion knees, frequently stalling in spurious local optima or failing outright in multi-cycle degradation settings \cite{chen2026batterysimagent}. On the numerical side, Levenberg--Marquardt trust-region updates \cite{levenberg1944method,marquardt1963algorithm}, integral-matching parameter estimators for continuous-time dynamical systems \cite{wei2022unified}, and derivative-free trust-region methods \cite{conn2009introduction} offer rigorous local convergence or closed-form identification guarantees when coupled with smooth surrogate or state representations, yet require informed subspace selection and crash recovery when applied to stiff battery DAEs. Separately, Fisher-based optimal experimental design (OED) has proven effective for maximizing battery parameter identifiability \cite{romanramirez2022doe,park2018optimal,pozzi2019optimal,rothenberger2015genetic}, grounded mathematically in D-optimal $\log\det F$ maximization and submodular greedy guarantees \cite{nemhauser1978analysis}, but remains disconnected from automated closed-loop calibration agents.
+
+Recently, Large Language Models (LLMs) and autonomous tool-using agents have emerged as a reasoning-driven paradigm for scientific discovery and physical inverse problems \cite{zuo2025llm,wei2025agentic,hu2025survey,ni2024mechagents,memery2024simlm}. In battery engineering, \emph{Battery-Sim-Agent} \cite{chen2026batterysimagent} pioneered closed-loop DFN calibration by feeding multi-modal curve and scalar residuals into an LLM reasoner with episodic memory, achieving large reductions in curve-matching error over Meta Ax Bayesian optimization \cite{olson2025ax} and CMA-ES \cite{hansen2019cmaes}. However, both \emph{Battery-Sim-Agent} and adjacent human-in-the-loop Bayesian frameworks \cite{xu2024cobol} leave three critical scientific gaps unaddressed: (i) \emph{lack of formal safety and convergence guarantees}---generative LLM steps can propose unphysical inputs, ignore DAE solver crash boundaries, or overwrite superior prior parameters (causing no-harm violations); (ii) \emph{lack of quantitative sensitivity and local curvature operators}---without empirical Jacobians or trust-region step control, pure LLM text reasoning stalls when multiple parameters co-vary or exhibits extreme sensitivity variance across chemistries and C-rates; and (iii) \emph{single-protocol equifinality}---fitting a single C-rate fails to certify true parameter recovery or unseen protocol generalization. Equally important, modern code-capable LLM agents (here termed \emph{bare coding agents}) can autonomously write Python/SciPy numerical scripts when given simulator access, raising an essential scientific baseline question that prior LLM-for-battery studies have not tested: \emph{when do physics-informed neuro-symbolic operators truly outperform an unconstrained coding agent given identical simulation budgets?}
+
+To close these gaps, we propose a \textbf{physics-constrained, sensitivity-guided hybrid reasoning--trust-region framework} that couples a single LLM physical reasoner with four deterministic mathematical operators in log-ratio coordinates. By reparameterizing multiplicative physical uncertainty as $z_i = \log(\theta_i/\theta_{i,0})$, computing online ridge-regularized empirical Jacobians $\hat{J}_t$ and FIMs $F_t$ over a 9D electrochemical feature space $\Phi(Y)$, confining updates within safeguarded subspace Levenberg--Marquardt trust regions with crash bisection and equifinality escape, and selecting informative follow-up protocols via \emph{in-silico} Fisher D-optimality, our framework unites semantic causal attribution with rigorous numerical optimization. Across 200 first-cycle DFN benchmarks, 200-cycle SEI degradation tasks, 9 real commercial cells (CALCE, NASA, Oxford), 5 physically isolated ablations, and active protocol design trials, our strict scientific contributions are as follows:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Crash-Aware Neuro-Symbolic Calibration Formulation:} We introduce a doubly constrained log-ratio inverse formulation ($\mathcal{C} \cap \Omega_{\text{DAE}}$) coupled with an interpretable electrochemical feature map $\Phi(Y) \in \mathbb{R}^9$ (generalizing to $\mathbb{R}^{22}$ for multi-cycle SEI degradation), bridging raw voltage--current trajectories to causal LLM subspace selection and local Gauss--Newton / Levenberg--Marquardt curvature refinement.
+\item \textbf{Formal Feasibility, Monotonicity, Stationarity, and D-Optimal Guarantees:} We prove unconditional physical feasibility invariance (Proposition~1), probability-1 strict no-harm incumbent monotonicity (Theorem~1), asymptotic first-order stationarity of the safeguarded scalar trust-region backbone (Theorem~2), and $(1 - 1/e)$ monotone submodular optimality of \emph{in-silico} Fisher D-optimal active protocol selection (Theorem~3).
+\item \textbf{Large-Scale Benchmark Dominance Under Matched Budgets:} Under strictly matched reasoning effort and evaluation budgets across 200 five-chemistry DFN cases, our framework reduces 10\%-trimmed mean MAPE 6.1-fold ($1.040\%$ vs.\ $6.379\%$), median MAPE 4.9-fold ($0.530\%$ vs.\ $2.581\%$), and full-sample mean MAPE 13.1-fold ($1.980\%$ vs.\ $25.930\%$, $p = 5.24 \times 10^{-27}$, winning $175/200$ cases; $3.35\times$ on non-catastrophic tasks) while eliminating $>50\%$ catastrophic errors ($0$ vs.\ $22$), eliminating no-harm violations ($0$ vs.\ $6$), cutting simulation evaluations by $26.2\%$, and transferring credibly to open-weight models (\texttt{gpt-oss-120b}), 200-cycle SEI degradation ($0.2775\%$ / $0.0000\%$ MAPE), and real commercial cells ($48.69\%$ mean / $26.47\%$ median parameter MAPE, zero $>100\%$ collapses).
+\item \textbf{Regime-Aware Ablations and Fisher-Guided Active Design:} Using physically isolated plugin ablations and full-population coding-agent controls, we delineate a regime-dependent performance boundary: coding agents excel on smooth, separable 1D root-finding ($0.060\%$ vs.\ $1.385\%$), whereas across all $40$ coupled 9D NMC811 tasks our hybrid solver outperforms bare coding agents ($4.437\%$ vs.\ $10.076\%$ mean, $p=0.0044$, winning $26/40$; $6.160\%$ vs.\ $15.911\%$ on stiff \texttt{ORegan2022}, $p=0.0032$, where Jacobian/FIM prevents $>30\%$ failures, $p=0.0471$). Across $20$ five-chemistry cells, Fisher D-optimal second-protocol selection cuts unseen C-rate extrapolation MAPE to $22.34\%$ vs.\ $45.16\%$ ($p=0.0152$) and $52.30\%$ ($p=0.0333$).
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Problem Formulation: Crash-Aware Inverse Calibration in Log-Ratio Space}
+
+Calibrating a physics-based DFN digital twin requires inferring $d$ hidden microscopic parameters $\theta \in \mathbb{R}_+^d$ (with $d=9$ for first-cycle electrode/particle geometry and tortuosity, $d=6$ for 200-cycle SEI aging parameters, and $d=10$ for commercial cells including electrode width) from macroscopic terminal trajectories $Y^{\text{obs}} = \{t, I(t), V(t), Q(t)\}$ generated under a charge--discharge protocol $p \in \mathcal{P}$. Directly optimizing $\theta$ in raw Euclidean bounds $[\ell, u]$ suffers from extreme scale disparity ($10^{-18}\text{ m}^2\text{s}^{-1}$ SEI solvent diffusivity vs.\ $O(1)$ Bruggeman exponents), non-convergent DAE solver singularities, and multi-parameter equifinality.
+
+We therefore reparameterize the inverse search into \textbf{scale-invariant log-ratio coordinates} relative to the literature prior $\theta_0 \in \mathbb{R}_+^d$:
+\begin{equation}
+\begin{aligned}
+z_i &= \log\!\left(\frac{\theta_i}{\theta_{i,0}}\right), \\
+\theta(z) &= \theta_0 \odot \exp(z), \qquad i = 1,\dots,d.
+\end{aligned}
+\end{equation}
+Multiplicative design or manufacturing tolerances $[0.5\times, 2.0\times]$ map symmetrically to $[-\ln 2, +\ln 2]$, equalizing local step geometry across disparate physical units. Calibration is formulated as a \textbf{doubly constrained inverse optimization problem}:
+\begin{equation}
+\begin{aligned}
+z^\star &= \arg\min_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z), \\
+\mathcal{C} &= \prod_{i=1}^{d} \big[z_{i,\min},\; z_{i,\max}\big],
+\end{aligned}
+\label{eq:doubly_constrained}
+\end{equation}
+where $\mathcal{C}$ is a closed hyper-rectangle encoding explicit physical admissibility limits (strictly positive particle radii and layer thicknesses, electrolyte/electrode porosities $\varepsilon \in [0.05, 0.85]$, Bruggeman coefficients $\in [1.0, 4.0]$, electrode width $\in [0.15\theta_0, 8.0\theta_0]$, ambient temperature $\in [273.15, 343.15]\text{ K}$, and bounded SEI kinetic/transport ratios) enforced via exact Euclidean box projection $\Pi_{\mathcal{C}}(z) = \operatorname{clip}(z, z_{\min}, z_{\max})$, while $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ denotes the unknown implicit manifold where the DFN DAE solver (IDAKLU) integrates a complete cycle without physical concentration depletion or Butler--Volmer singularities.
+
+Following multi-channel trajectory evaluation on piecewise cubic Hermite interpolating polynomial (PCHIP) resampled $1\text{ s}$ grids (zero-padded to align unequal cycle durations), the composite calibration loss is
+\begin{equation}
+\mathcal{L}(z) = \text{MAPE}_Q(z) + \text{MAPE}_I(z) + \text{MAPE}_V(z),
+\label{eq:composite_loss}
+\end{equation}
+averaged over target cycle indices $\mathcal{K}$ ($\mathcal{K}=\{1\}$ for first-cycle and real-world calibration; $\mathcal{K}=\{1, 49, 99, 149, 199\}$ for 200-cycle SEI degradation), with associated monotone Lyapunov transform $y(z) = \log(1 + \mathcal{L}(z))$. On synthetic and SEI benchmarks, $\text{MAPE}_I$ retains the standard non-zero mask $I^{\text{obs}}(t) \neq 0$. On noisy real-world laboratory datasets (CALCE, NASA, Oxford), microampere rest/CV-tail sensor drift and PCHIP step-edge interpolation produce sub-milliampere denominators $|I^{\text{obs}}(t)| \sim 10^{-4}\text{ A}$ that inflate pointwise current relative error above $10^4\%$ even for tight fits; hence, strictly for real-world commercial tasks, $\text{MAPE}_I$ is evaluated over the active-current regime
+\begin{equation}
+|I^{\text{obs}}(t)| \ge 0.05 \max_{\tau} |I^{\text{obs}}(\tau)|,
+\label{eq:c20_mask}
+\end{equation}
+corresponding to the standard $\text{C}/20$ current cutoff threshold, while $\text{RMSE}_I$, $\text{MAPE}_V$, $\text{RMSE}_V$, and $\text{MAPE}_Q$ remain computed over the full trajectory identically in both the agent evaluator and final scorer.
+
+\subsection{Sensitivity-Guided Hybrid Reasoning--Trust-Region Architecture}
+
+As illustrated in Fig.~\ref{fig:framework}, rather than issuing ungrounded natural-language parameter guesses, our architecture pairs a single LLM physical reasoner with three deterministic numerical operators in a closed feedback loop (plus Operator~4 for multi-protocol design).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_framework.pdf}
+\caption{Overview of the physics-constrained, sensitivity-guided hybrid reasoning--trust-region architecture. Operator~1 enforces physical box projection $\Pi_{\mathcal{C}}$, PyBaMM simulation, and strict no-harm incumbent tracking; Operator~2 translates trajectory discrepancies via the 9D electrochemical feature map $\Phi(Y)$ into weighted ridge Jacobians $\hat{J}_t$, empirical Fisher diagnostics $F_t$, collinearity flags, and regime classification; the LLM physical reasoner performs causal attribution to select active subspaces $S_t$ ($|S_t| \le 3$); Operator~3 executes subspace Levenberg--Marquardt and log-MAPE trust-region steps with crash bisection and equifinality escape; and Operator~4 selects D-optimal follow-up protocols \emph{in silico} to break single-protocol equifinality.}
+\label{fig:framework}
+\end{figure*}
+
+\subsubsection{Electrochemical Feature Mapping \texorpdfstring{$\Phi(Y)$}{Phi(Y)} and Normalized Residuals}
+To translate dense $(t, I, V, Q)$ trajectories into physically causal diagnostics, any simulated or observed cycle $Y$ is mapped to an interpretable $9$-dimensional feature vector $\Phi(Y) \in \mathbb{R}^9$:
+\begin{equation}
+\begin{aligned}
+\Phi(Y) = \big[\, &Q_{\text{dis}},\; t_{\text{CC}},\; t_{\text{CV}},\; t_{\text{dis}},\; \rho_{\text{CC}}, \\
+&V_{\text{CC}}^{\text{mid}},\; V_{\text{dis}}^{\text{mid}},\; \Delta V_{\text{dis}}^{\text{end}},\; I_{\text{CV}}^{\text{mid}} \,\big]^\top,
+\end{aligned}
+\label{eq:phi}
+\end{equation}
+where $Q_{\text{dis}}\,[\text{Ah}]$ is total discharge capacity; $t_{\text{CC}}, t_{\text{CV}}, t_{\text{dis}}\,[\text{s}]$ are constant-current charge, constant-voltage hold, and discharge durations; $\rho_{\text{CC}} = t_{\text{CC}} / (t_{\text{CC}} + t_{\text{CV}})$ is the dimensionless CC charge fraction indexing charge polarization and transport resistance; $V_{\text{CC}}^{\text{mid}}$ and $V_{\text{dis}}^{\text{mid}}\,[\text{V}]$ are midpoint charge and discharge voltages capturing ohmic and kinetic overpotential shifts; $\Delta V_{\text{dis}}^{\text{end}} = V_{\text{dis}}(0.85\,t_{\text{dis}}) - V_{\text{dis}}(t_{\text{dis}})\,[\text{V}]$ measures the terminal $15\%$ voltage knee drop governed by solid-state diffusion and electrolyte depletion; and $I_{\text{CV}}^{\text{mid}}\,[\text{A}]$ is the midpoint CV hold current magnitude. Given positive reference scales $s_\Phi \in \mathbb{R}_+^m$ derived from target magnitudes, the normalized feature residual is
+\begin{equation}
+r(z) = \big(\Phi(Y^{\text{sim}}(z)) - \Phi(Y^{\text{obs}})\big) \oslash s_\Phi \in \mathbb{R}^m.
+\end{equation}
+For 200-cycle SEI degradation over sampled cycle set $\mathcal{K} = \{1, 49, 99, 149, 199\}$, $\Phi$ extends naturally to $\Phi_{\text{deg}}(Y) \in \mathbb{R}^{22}$ by concatenating per-cycle $(Q_{\text{dis}}^{(c)}, t_{\text{CC}}^{(c)}, t_{\text{dis}}^{(c)}, V_{\text{dis}}^{\text{mid},(c)})$ ($c \in \mathcal{K}$) with global capacity fade $\Delta Q_{\text{fade}}$ and end-of-life retention ratio ($m = 4|\mathcal{K}| + 2 = 22$).
+
+\subsubsection{Online Empirical Jacobian \texorpdfstring{$\hat{J}_t$}{J\_t} and Fisher Identifiability Diagnostics (Operator~2)}
+Instead of relying on static heuristic text prompts that fail across different chemistries (e.g., anode- vs.\ cathode-limited kinetics), Operator~2 constructs a local empirical sensitivity model directly from the valid history in ledger $\mathcal{D}_t^{\text{valid}}$ around the current incumbent $z_t^{\text{best}}$. Let $\Delta z_k = z_k - z_t^{\text{best}} \neq 0$ and $\Delta r_k = r_k - r_t^{\text{best}}$. Assigning Gaussian locality weights
+\begin{equation}
+\begin{aligned}
+w_k &= \exp\!\left(-\frac{\|\Delta z_k\|_2^2}{2\sigma_t^2}\right), \\
+\sigma_t &= \max\!\Big(0.25,\; \operatorname{median}_k \|\Delta z_k\|_2\Big),
+\end{aligned}
+\end{equation}
+yields the closed-form weighted ridge Jacobian ($\lambda = 10^{-3}$):
+\begin{equation}
+\begin{aligned}
+\hat{J}_t &= \arg\min_{J \in \mathbb{R}^{m \times d}} \sum_{k} w_k \|\Delta r_k - J \Delta z_k\|_2^2 + \lambda \|J\|_F^2 \\
+&= \big(\Delta R^\top W \Delta Z\big)\big(\Delta Z^\top W \Delta Z + \lambda I_d\big)^{-1}.
+\end{aligned}
+\label{eq:ridge_jacobian}
+\end{equation}
+Under unit-variance normalized residual perturbations $r^{\text{obs}} = r(z) + \varepsilon$ ($\varepsilon \sim \mathcal{N}(0, I_m)$), $F_t = \hat{J}_t^\top \hat{J}_t$ constitutes the local \textbf{empirical Fisher Information Matrix (FIM)}, whose inverse $(F_t + \epsilon I_d)^{-1}$ bounds parameter covariance up to the residual noise scale. From $\hat{J}_t$ and $F_t$, Operator~2 computes four real-time diagnostics passed to the LLM reasoner:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+\item \emph{Identifiability Spectrum:} $F_t = \hat{J}_t^\top \hat{J}_t$, condition number $\kappa(\hat{J}_t) = \sigma_{\max}(\hat{J}_t)/\sigma_{\min}(\hat{J}_t)$, effective rank $\text{rank}_{\text{eff}}(\hat{J}_t) = |\{i : \sigma_i(\hat{J}_t) > \max(10^{-3},\, 0.05\,\sigma_{\max}(\hat{J}_t))\}|$, and D-optimality score $\log\det(F_t + 10^{-6}I_d)$.
+\item \emph{Directional Residual Alignment and Warm-up Leverage:} $a_{t,j} = -\hat{J}_{t,:,j}^\top r_t^{\text{best}}$ ($j=1,\dots,d$) provides a chemistry-adaptive ascent/descent sign and magnitude ranking, paired with each coordinate's best single-parameter warm-up loss to expose strong single-parameter perturbations.
+\item \emph{Collinearity / Equifinality Flagging:} Parameter pairs $(i,j)$ with $|\hat{J}_{t,:,i}^\top \hat{J}_{t,:,j}| / (\|\hat{J}_{t,:,i}\|_2 \|\hat{J}_{t,:,j}\|_2) \ge 0.88$ are flagged as confounded pairs requiring joint or complementary updates.
+\item \emph{Four-Regime State Classification:} Based on recent crash frequency, strictly post-warmup stagnation count $\tau_t$ without incumbent improvement, and $\mathcal{L}(z_t^{\text{best}})$, the loop is classified into \texttt{CRASH\_PRONE}, \texttt{STAGNATED}, \texttt{HIGH\_RESIDUAL}, or \texttt{LOCAL\_REFINEMENT}.
+\end{enumerate}
+
+\subsubsection{Subspace Trust-Region Refiner, Crash Backtracking, and Equifinality Escape (Operator~3)}
+Conditioned on the LLM reasoner's active physical subspace $S_t \subseteq \{1,\dots,d\}$ ($|S_t| \le 3$), Operator~3 generates deduplicated, feasibility-projected trial proposals inside trust-region radius $\Delta_t > 0$ using four coordinated mechanisms (Algorithm~\ref{alg:hybrid}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Subspace Levenberg--Marquardt (LM):} Solving the regularized Gauss--Newton subproblem \cite{levenberg1944method,marquardt1963algorithm} on $\hat{J}_{t,S_t}$ at aggressive ($\mu = 0.05$) and conservative ($\mu = 0.5$) damping levels,
+\begin{equation}
+\begin{aligned}
+\Delta z_{S_t}^{\text{LM}}(\mu) &= -\Big(\hat{J}_{t, S_t}^\top \hat{J}_{t, S_t} + \mu I_{|S_t|}\Big)^{-1} \hat{J}_{t, S_t}^\top r_t^{\text{best}}, \\
+z^{\text{cand}} &= \Pi_{\mathcal{C}}\!\left(z_t^{\text{best}} + E_{S_t}\min\!\left(1,\, \frac{\Delta_t}{\|\Delta z_{S_t}^{\text{LM}}\|_2}\right)\Delta z_{S_t}^{\text{LM}}\right),
+\end{aligned}
+\end{equation}
+where $E_{S_t} \in \mathbb{R}^{d\times |S_t|}$ embeds the subspace into $\mathbb{R}^d$.
+\item \emph{Direct Log-MAPE Local Quadratic Surrogate (Operator~3b):} Because calibration accuracy is scored by $\mathcal{L}(z)$ rather than $\Phi$-space residuals alone, Operator~3 also fits a local Gaussian-weighted diagonal quadratic model directly to the scalar Lyapunov objective $y(z) = \log(1 + \mathcal{L}(z))$ over $S_t$:
+\begin{equation}
+\begin{aligned}
+y(z_t^{\text{best}} + E_{S_t}\Delta z_{S_t}) &- y(z_t^{\text{best}}) \\
+&\approx g_{S_t}^\top \Delta z_{S_t} + \frac{1}{2}\Delta z_{S_t}^\top \operatorname{diag}(h_{S_t}) \Delta z_{S_t},
+\end{aligned}
+\end{equation}
+producing a safeguarded Newton step $\Delta z_{S_t}^{\text{surr}} = -\operatorname{diag}(\max(h_{S_t}, h_{\min}))^{-1} g_{S_t}$ ($h_{\min}=0.25$) clipped to $\Delta_t$ and projected onto $\mathcal{C}$.
+\item \emph{DAE Crash Bisection Backtracking:} Whenever a candidate $z_{\text{fail}} \notin \Omega_{\text{DAE}}$ triggers solver non-convergence, Operator~3 immediately bisects along the feasible-to-infeasible ray $z_{\text{bt}}(\alpha) = \Pi_{\mathcal{C}}(z_t^{\text{best}} + \alpha(z_{\text{fail}} - z_t^{\text{best}}))$ for $\alpha \in \{0.5, 0.25\}$, recovering boundary gradient signal instead of suffering sparse zero-reward collapse.
+\item \emph{Two-Mechanism Equifinality Escape:} Upon stagnation ($\tau_t \ge 2$ in \texttt{LOCAL\_REFINEMENT} or $\tau_t \ge 5$ globally), Operator~3 activates: (a) a \emph{full-dimensional damped LM step} ($\mu_{\text{full}} = 1.0$, norm capped at $\min(\Delta_t, 0.22)$) to adjust secondary parameters left at defaults; and (b) a \emph{baseline orthogonal branch restart} initiated from $z=0$ along unmoved or confounded-partner coordinates, while Operator~1's no-harm incumbent lock protects $z_t^{\text{best}}$ during intermediate branch exploration.
+\end{enumerate}
+
+\begin{algorithm*}[!t]
+\caption{Physics-Constrained Hybrid Reasoning--Trust-Region Calibration}
+\label{alg:hybrid}
+\begin{algorithmic}[1]
+\Require Prior $\theta_0$, target curve $Y^{\text{obs}}$, bounds $\mathcal{C}$, evaluation budget $B$ ($100$ default; $60$ SEI), tolerance $\varepsilon$.
+\State Evaluate $z = 0$ (prior); initialize $\mathcal{D}_1 \leftarrow \{(0, r_0, \mathcal{L}_0, c_0)\}$, $z^{\text{best}} \leftarrow 0$ (assuming $c_0 = 1$).
+\For{$i = 1$ \textbf{to} $d$ \textbf{in parallel}} \Comment{Phase 1: Structured Log-Space Initialization ($\le 2d+1$ evals)}
+  \For{$s \in \{+1, -1\}$}
+    \State $z_{\text{cand}} \leftarrow \Pi_{\mathcal{C}}(s\,\delta_i\,e_i)$; evaluate $(r, \mathcal{L}, c)$ via PyBaMM; append to $\mathcal{D}$; update $z^{\text{best}}$ if $c=1 \land \mathcal{L} < \mathcal{L}(z^{\text{best}})$.
+    \If{$c = 0$} evaluate $z_{\text{half}} \leftarrow \Pi_{\mathcal{C}}(0.5\,s\,\delta_i\,e_i)$; append and update $z^{\text{best}}$. \EndIf
+  \EndFor
+\EndFor
+\While{$|\mathcal{D}_t| < B$ \textbf{and} $\mathcal{L}(z_t^{\text{best}}) > \varepsilon$} \Comment{Phase 2 \& 3: Closed-Loop Hybrid Calibration}
+  \State Compute $(\hat{J}_t, F_t, a_t, \text{warmup\_best}, \text{confounded\_pairs}, \text{regime}) \leftarrow \textsc{Operator2\_Diagnose}(\mathcal{D}_t, z_t^{\text{best}})$.
+  \State LLM Reasoner interprets $\Phi(Y^{\text{sim}})-\Phi(Y^{\text{obs}})$, $\hat{J}_t$, and collinearity to choose active subspace $S_t$ ($|S_t|\le 3$).
+  \If{$\text{regime} == \texttt{CRASH\_PRONE}$}
+    \State Operator~3 generates contracted-radius ($\Delta_t$) bisection and conservative LM proposals on $S_t$.
+  \ElsIf{$\text{regime} == \texttt{STAGNATED}$}
+    \State Operator~3 generates Full-Dim Damped LM ($\mu_{\text{full}}=1.0$), Baseline Branch Restart ($z=0$), and $S_t^{\perp}$ candidates.
+  \Else
+    \State Operator~3 generates Subspace LM ($\mu \in \{0.05, 0.5\}$) and log-MAPE surrogate proposals on $S_t$ (+ Full-Dim LM if $\tau_t \ge 2$).
+  \EndIf
+  \State Operator~1 projects $z_t \leftarrow \Pi_{\mathcal{C}}(z^{\text{cand}})$, runs PyBaMM (with crash bisection $\alpha \in \{0.5, 0.25\}$ if $c_t=0$), and appends to $\mathcal{D}_t$.
+  \If{$c_t = 1$ \textbf{and} $\mathcal{L}(z_t) < \mathcal{L}(z_t^{\text{best}})$} $z_{t+1}^{\text{best}} \leftarrow z_t$ and persist incumbent. \Else{} $z_{t+1}^{\text{best}} \leftarrow z_t^{\text{best}}$. \EndIf
+\EndWhile
+\State Synchronize final output parameters $\leftarrow \theta(z_B^{\text{best}})$ prior to scoring; \Return $\theta(z_B^{\text{best}})$.
+\end{algorithmic}
+\end{algorithm*}
+
+\subsection{Fisher-Driven Active Diagnostic Protocol Design (Operator~4)}
+
+When only a single protocol is observed ($\operatorname{rank}_{\text{eff}}(\hat{J}_t) < d$ or $\kappa(\hat{J}_t) \gg 1$), structurally distinct parameter combinations can yield near-identical terminal trajectories, degrading out-of-distribution generalization across unseen C-rates. To resolve this equifinality without blind trial-and-error laboratory testing, Operator~4 performs \textbf{\emph{in-silico} Fisher D-optimal protocol selection} \cite{park2018optimal,pozzi2019optimal} over a candidate pool $\mathcal{P}_{\text{pool}}$ (e.g., symmetric and asymmetric $0.2\text{C}/0.5\text{C}/1\text{C}/2\text{C}$ CC--CV profiles). Given current empirical FIM $F_t = \sum_{p \in \mathcal{P}_{\text{obs}}} \hat{J}_t^{(p)\top}\hat{J}_t^{(p)}$ at incumbent $z_t^{\text{best}}$, Operator~4 selects the next experimental protocol $p^\star \in \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}$ via
+\begin{equation}
+\begin{aligned}
+p^\star &= \arg\max_{p \in \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}} \log\det\!\Big(F_t + \hat{J}^{(p)}(z_t^{\text{best}})^\top \hat{J}^{(p)}(z_t^{\text{best}}) + \epsilon I_d\Big), \\
+\epsilon &= 10^{-4},
+\end{aligned}
+\label{eq:d_optimal}
+\end{equation}
+where each candidate protocol Jacobian $\hat{J}^{(p)}(z_t^{\text{best}}) \in \mathbb{R}^{m \times d}$ is computed purely \emph{in silico} around the digital twin incumbent using forward log-space finite differences ($\delta_j \le 0.15$, requiring only $d+1$ simulated evaluations per candidate protocol and \textbf{zero additional physical cell tests prior to protocol selection}). Only once $p^\star$ is selected is the physical target trajectory $Y^{\text{obs}}_{p^\star}$ revealed for Phase-2 joint calibration.
+
+\subsection{Theoretical Guarantees}
+
+We now establish four formal properties governing feasibility, incumbent safety, local trust-region convergence, and active experimental design optimality.
+
+\begin{proposition}[Physical Feasibility Invariance]
+For every evaluation $t = 1, \dots, B$ executed by Algorithm~\ref{alg:hybrid}, the simulated parameter vector $\theta_t = \theta(z_t)$ strictly satisfies $\theta_t \in \mathcal{C}$.
+\end{proposition}
+\begin{proof}
+Every candidate proposal---whether generated by structured log-space warm-up, unconstrained LLM hypothesis updates, subspace or full-dimensional LM, quadratic log-MAPE surrogate minimization, orthogonal branch restarts, or DAE crash bisection---passes deterministically through the Euclidean projection operator $\Pi_{\mathcal{C}}(z) = \operatorname{clip}(z, z_{\min}, z_{\max})$ in Operator~1 before invoking PyBaMM. Since $\mathcal{C} = \prod_{i=1}^d [z_{i,\min}, z_{i,\max}]$ is a closed hyper-rectangle in $\mathbb{R}^d$ mapping via $\theta_0 \odot \exp(z)$ to strictly positive physical values, $\Pi_{\mathcal{C}}(z) \in \mathcal{C}$ holds unconditionally regardless of LLM stochasticity.
+\end{proof}
+
+\begin{theorem}[Strict No-Harm / Monotone Incumbent Guarantee]
+Assume the literature prior $z_0 = 0$ is DAE-feasible ($z_0 \in \mathcal{C} \cap \Omega_{\text{DAE}}$). Then the incumbent sequence $\{z_t^{\text{best}}\}_{t=0}^B$ and final output $z_B^{\text{best}}$ of Algorithm~\ref{alg:hybrid} satisfy
+\begin{equation}
+\begin{aligned}
+\mathcal{L}(z_B^{\text{best}}) &\le \mathcal{L}(z_{B-1}^{\text{best}}) \le \cdots \le \mathcal{L}(z_0), \\
+y(z_B^{\text{best}}) &\le y(z_{B-1}^{\text{best}}) \le \cdots \le y(z_0)
+\end{aligned}
+\end{equation}
+with probability $1$, independent of LLM hallucination, reasoning effort, or DAE crash rate.
+\end{theorem}
+\begin{proof}
+Line~1 evaluates $z_0 = 0$ and sets $z_1^{\text{best}} = z_0$. At each subsequent evaluation $t$, Operator~1 replaces $z_t^{\text{best}}$ with $z_t$ if and only if solver convergence holds ($c_t = 1$) and $\mathcal{L}(z_t) < \mathcal{L}(z_t^{\text{best}})$ (with RMSE tie-breaking), and Line~20 deterministically synchronizes the returned configuration to $\theta(z_B^{\text{best}})$ prior to evaluation, preventing manual LLM overwrites. Because $y(u) = \log(1+u)$ is strictly monotone increasing on $[0,\infty)$, both $\mathcal{L}(z_t^{\text{best}})$ and $y(z_t^{\text{best}})$ are non-increasing with probability $1$ and strictly upper-bounded by the prior loss. (Remark: if an initial prior itself fails to converge under an aggressive protocol, $z_0 \notin \Omega_{\text{DAE}}$, the same monotone non-worsening guarantee holds from the first feasible warm-up evaluation $z_{t_0} \in \mathcal{C} \cap \Omega_{\text{DAE}}$.)
+\end{proof}
+
+\begin{theorem}[Asymptotic First-Order Stationarity of the Safeguarded Scalar Trust-Region Backbone]
+Let $y(z) = \log(1 + \mathcal{L}(z))$ be continuously differentiable with $L$-Lipschitz continuous gradient on an open neighborhood of the compact level set $\{z \in \mathcal{C} \cap \Omega_{\text{DAE}} : y(z) \le y(z_0)\}$. Treat LLM causal updates and $\Phi$-space LM directions as optional trial steps accepted whenever $y(z_{\text{cand}}) < y(z_t^{\text{best}})$. Suppose that whenever optional trial steps fail to yield sufficient decrease in $y$, the inner scalar trust-region refiner (Operator~3b) maintains a poised fully linear local quadratic model of $y$ on active subspace $S$ with standard trust-region radius updates ($\Delta_{t+1} = \gamma_{\text{dec}}\Delta_t$ with $\gamma_{\text{dec}} \in (0,1)$ on unsuccessful steps as $\Delta_{\min}\to 0$, and $\Delta_{t+1} = \min(\gamma_{\text{inc}}\Delta_t, \Delta_{\max})$ on successful steps). Then as $B \to \infty$,
+\begin{equation}
+\liminf_{t \to \infty} \big\|\nabla_{\mathcal{C}, S}\, y(z_t^{\text{best}})\big\|_2 = 0,
+\end{equation}
+where $\nabla_{\mathcal{C}, S}$ denotes the projected gradient onto $\mathcal{C}$ restricted to $S$.
+\end{theorem}
+\begin{proof}
+By Theorem~1, strict incumbent tracking enforces monotone non-increase of the common scalar Lyapunov objective $y(z_t^{\text{best}}) \ge 0$ across both optional trial steps and Operator~3b scalar trust-region steps, so $\{y(z_t^{\text{best}})\}$ converges to a finite limit $y^\star \ge 0$. On any subsequence where optional trial steps fail to achieve sufficient decrease, the interleaved Operator~3b step satisfies a Cauchy decrease condition on a fully linear model of the identical objective $y$; by classical derivative-free trust-region convergence theory \cite{conn2009introduction}, $\Delta_t \to 0$ implies $\liminf_{t \to \infty} \|\nabla_{\mathcal{C}, S}\, y(z_t^{\text{best}})\|_2 = 0$. \emph{(Practical finite-budget note: in our finite-budget $B=100$ implementation, Operator~3 reuses historical ledger points via Gaussian-weighted ridge regression with a practical radius floor $\Delta_{\min} = 0.04$ rather than expending evaluations on poised-set geometry maintenance, trading exact asymptotic $\Delta_t \to 0$ for higher finite-budget sample efficiency; Theorem~2 characterizes the exact convergence backbone when poised geometry maintenance is active.)}
+\end{proof}
+
+\begin{theorem}[Identifiability Monotonicity, Ellipsoid Shrinkage, and $(1-1/e)$ Submodular Guarantee]
+Fix an incumbent $z^{\text{best}} \in \mathcal{C} \cap \Omega_{\text{DAE}}$, baseline FIM $F_0 = F_t \succeq 0$, regularization $\epsilon > 0$, and candidate protocol pool $\mathcal{P}_{\text{cand}} = \mathcal{P}_{\text{pool}} \setminus \mathcal{P}_{\text{obs}}$ with simulated forward Jacobians $\hat{J}^{(p)} \in \mathbb{R}^{m\times d}$. Define the D-optimal information gain over protocol subsets $\mathcal{S} \subseteq \mathcal{P}_{\text{cand}}$:
+\begin{equation}
+\begin{aligned}
+g(\mathcal{S}) = &\log\det\!\left(F_0 + \epsilon I_d + \sum_{p \in \mathcal{S}} \hat{J}^{(p)\top}\hat{J}^{(p)}\right) \\
+&- \log\det(F_0 + \epsilon I_d).
+\end{aligned}
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+\item \emph{(Strict Identifiability and Confidence Ellipsoid Shrinkage)} $g(\mathcal{S})$ is monotonically non-decreasing; adding any informative protocol $p$ ($\hat{J}^{(p)} \neq 0$) strictly increases $g(\mathcal{S})$ and contracts the volume of the regularized Cram\'er--Rao confidence ellipsoid $\operatorname{Vol}(\mathcal{E}_{\mathcal{S}}) \propto \det(F_0 + \epsilon I_d + \sum_{q\in\mathcal{S}} \hat{J}^{(q)\top}\hat{J}^{(q)})^{-1/2}$ by factor $\exp(-\tfrac{1}{2}[g(\mathcal{S}\cup\{p\})-g(\mathcal{S})]) < 1$.
+\item \emph{(Monotone Submodularity and Greedy Near-Optimality)} $g$ is normalized ($g(\emptyset)=0$), monotone, and submodular: for all $\mathcal{A} \subseteq \mathcal{B} \subseteq \mathcal{P}_{\text{cand}}$ and $p \notin \mathcal{B}$, $g(\mathcal{A}\cup\{p\}) - g(\mathcal{A}) \ge g(\mathcal{B}\cup\{p\}) - g(\mathcal{B})$. Consequently, $k$-step greedy selection via Operator~4 guarantees $g(\mathcal{S}_k^{\text{greedy}}) \ge (1 - 1/e)\max_{|\mathcal{S}| \le k} g(\mathcal{S})$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $M(\mathcal{S}) = F_0 + \epsilon I_d + \sum_{q\in\mathcal{S}} \hat{J}^{(q)\top}\hat{J}^{(q)} \succ 0$. By the matrix determinant lemma, the marginal gain of adding $p$ is
+\begin{equation}
+\begin{aligned}
+g(\mathcal{S}\cup\{p\}) &- g(\mathcal{S}) \\
+&= \log\det\!\Big(I_m + \hat{J}^{(p)} M(\mathcal{S})^{-1} \hat{J}^{(p)\top}\Big) \ge 0,
+\end{aligned}
+\end{equation}
+with strict positivity whenever $\hat{J}^{(p)} \neq 0$, establishing both strict monotonicity and ellipsoid contraction ratio $\det(M(\mathcal{S}\cup\{p\}))^{-1/2} / \det(M(\mathcal{S}))^{-1/2} = \exp(-\frac{1}{2}[g(\mathcal{S}\cup\{p\})-g(\mathcal{S})])$. Next, for any $\mathcal{A} \subseteq \mathcal{B}$, $0 \prec M(\mathcal{A}) \preceq M(\mathcal{B})$ in the Loewner partial order, implying $M(\mathcal{A})^{-1} \succeq M(\mathcal{B})^{-1}$ and hence
+\begin{equation}
+\begin{aligned}
+I_m + &\hat{J}^{(p)} M(\mathcal{A})^{-1} \hat{J}^{(p)\top} \\
+&\succeq I_m + \hat{J}^{(p)} M(\mathcal{B})^{-1} \hat{J}^{(p)\top} \succ 0.
+\end{aligned}
+\end{equation}
+Because $\log\det(\cdot)$ is strictly order-preserving on the positive-definite cone, $g(\mathcal{A}\cup\{p\})-g(\mathcal{A}) \ge g(\mathcal{B}\cup\{p\})-g(\mathcal{B})$, proving submodularity. Applying the Nemhauser--Wolsey--Fisher greedy theorem \cite{nemhauser1978analysis} yields the $(1 - 1/e)$ approximation factor.
+\end{proof}
+
+\section{Experimental Setup}
+
+\subsection{Multi-Scale Benchmark Suite}
+
+To evaluate inverse accuracy, safety, cross-regime generalization, and protocol design across progressive levels of physical coupling and measurement noise, we benchmarked all methods on four complementary suites instantiated in PyBaMM \cite{sulzer2021pybamm}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Tier 1 --- First-Cycle DFN Calibration (200 Cases):} Following the exact benchmark distribution of \emph{Battery-Sim-Agent} \cite{chen2026batterysimagent}, 200 synthetic inverse tasks span five literature chemistries---Chen2020 (NMC811/SiOx--graphite) \cite{chen2020development}, ORegan2022 (NMC811/SiOx--graphite thermal-electrochemical) \cite{oregan2022thermal}, Ecker2015 (NMC/graphite) \cite{ecker2015part1,ecker2015part2}, Prada2013 (LFP/graphite) \cite{prada2013simplified}, and Marquis2019 (LCO/graphite) \cite{marquis2019asymptotic}---under $0.2\text{C}$, $1\text{C}$, and $2\text{C}$ CC--CV protocols ($d=9$, budget $B=100$ simulations): $100$ \emph{Regular} multi-parameter manufacturing perturbations ($20$ per chemistry) and $100$ \emph{Extreme} large single-parameter shifts ($0.5\times$--$2.0\times$, $20$ per chemistry).
+\item \textbf{Tier 2 --- Long-Horizon 200-Cycle SEI Degradation (5 Cases):} Constructed on Chen2020 with PyBaMM's reaction-limited SEI mechanism ($d=6$ coupled SEI parameters: bulk solvent concentration, lithium-to-SEI molar ratio, initial EC concentration, solvent/EC diffusivities, initial SEI thickness, and partial molar volume \cite{safari2009multimodal,pinson2013theory}), evaluated across $\mathcal{K} = \{1, 49, 99, 149, 199\}$ under budget $B=60$. Notice that cases~0, 1, 2, and 4 perturb single SEI kinetics/transport terms (with case~2 having $0.00\%$ baseline shift), whereas case~3 perturbs three coupled SEI parameters simultaneously ($15.49\%$ baseline MAPE).
+\item \textbf{Tier 3 --- Real-World Commercial Batteries (9 Cells):} Nine commercial cells spanning three public aging repositories \cite{he2011prognostics,xing2013ensemble,zhang2024batteryml}: three CALCE LCO pouch cells (\texttt{CS2\_33}, \texttt{CS2\_35}, \texttt{CX2\_16}) \cite{he2011prognostics,xing2013ensemble}, four NASA PCoE 18650 cells (\texttt{B0005}, \texttt{B0006}, \texttt{B0007}, \texttt{B0018}) \cite{saha2007battery}, and two Oxford Kokam 740\,mAh cells (\texttt{Cell1}, \texttt{Cell2}) \cite{howey2017oxford,birkl2017degradation}. Each cell uses $d=10$ (adding \texttt{Electrode width [m]}), protocol C-rates normalized precisely to each prior set's nominal cell capacity to avoid structural current mismatch, $B=100$, and the C/20 active-current mask in Eq.~\eqref{eq:c20_mask} to prevent microampere sensor noise from distorting $\text{MAPE}_I$.
+\item \textbf{Tier 4 --- Operator~4 Active Diagnostic Protocol Design (20 Cases):} Twenty multi-parameter cases ($4$ per chemistry across all five chemistries) calibrated initially from a single $0.2\text{C}$ CC--CV trace ($B_{\text{init}}=50$), followed by three matched $50$-evaluation Phase-2 arms ($B_{\text{total}}=100$): (i) \emph{Single Protocol} continuing on $0.2\text{C}$, (ii) \emph{Random 2nd Protocol} drawn uniformly from \{\texttt{cccv\_0.5C\_0.5C}, \texttt{cccv\_0.5C\_2C}, \texttt{cccv\_1C\_1C}, \texttt{cccv\_2C\_1C}, \texttt{cccv\_2C\_2C}\}, and (iii) \emph{Fisher D-Optimal} selected \emph{in silico} by Operator~4. All three arms are evaluated on unseen held-out C-rate protocols and ground-truth parameter log-distance $\|\hat{z} - z^\star\|_2$.
+\end{enumerate}
+
+\subsection{Baselines, Physically Isolated Ablations, and Fairness Controls}
+
+To guarantee rigorous, confounder-free comparisons, every local comparison shares identical hardware, evaluation limits ($B=100$, or $60$ on SEI), PyBaMM IDAKLU tolerances, and explicit reasoning effort (\texttt{effort=medium} unless noted):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Matched Upstream Reproduction and Published Reference:} We re-ran the upstream \emph{Battery-Sim-Agent} \cite{chen2026batterysimagent} pipeline locally across all 200 cases using the exact same LLM backbone (\texttt{DeepSeek-V4.1-Flash-1017}, hereafter abbreviated \texttt{flash} in tables and figures; \texttt{effort=medium}, 20 warm-up + 80 search rounds) alongside published Table~2/3 baselines (\texttt{GPT-o3}, \texttt{GPT-OSS}, Meta Ax \texttt{BO}).
+\item \textbf{Cross-Model Generalization and Effort Sensitivity:} We evaluated our complete framework across all 200 cases using the open-weight 120B model \texttt{gpt-oss-120b} \cite{openai2025gptoss} (\texttt{effort=medium}) and contrasted \texttt{DeepSeek-V4.1-Flash-1017} under both \texttt{effort=medium} (main configuration) and \texttt{effort=max} on all 200 first-cycle, 5 SEI, and 9 real-world tasks.
+\item \textbf{Physically Isolated Component Ablations:} On a stratified 20-case subset (\texttt{ablation20}: 10 single-parameter + 10 multi-parameter across all 5 chemistries), we physically stripped each operator into independent plugin builds verified free of disabled code or terminology: \texttt{Pure Numerical} (deterministic Operators~1--3 with zero LLM calls), \texttt{w/o Trust-Region} (removing Operator~3), \texttt{w/o Jacobian/FIM} (removing Operator~2), and \texttt{w/o Safety Gate} (removing Operator~1 box/no-harm gates).
+\item \textbf{Budget-Matched Coding Agent Baseline (\texttt{Bare Agent}):} Crucially, we introduced a strong \texttt{Bare Agent} baseline: the identical \texttt{DeepSeek-V4.1-Flash-1017} (\texttt{effort=medium}) agent given unrestricted Python scripting access (\texttt{scipy.optimize}, differential evolution, Nelder--Mead) and a minimal black-box simulator oracle enforcing an atomic \texttt{BATTERY\_MAX\_EVALS=100} simulation lock (with \texttt{pybamm} imports blocked in its environment so it cannot bypass the budget). We evaluated \texttt{Bare Agent} across \texttt{ablation20}, all 5 SEI cases, all 9 real commercial cells, and the complete 40-case 9D NMC811 population (all 20 \texttt{ORegan2022} and all 20 \texttt{Chen2020} multi-parameter cases).
+\end{itemize}
+
+\subsection{Implementation Details and Statistical Testing}
+
+All PyBaMM simulations execute single-threaded (\texttt{OMP\_NUM\_THREADS=1}, IDAKLU solver) inside isolated case workspaces. For reproducible evaluation, orchestration harnesses propagate explicit subprocess reasoning-effort overrides, synchronize the best feasible ledger incumbent prior to scoring, provide automated \texttt{session\_id} resumption on transient API interruptions, and enforce generous wall-clock safety timeouts ($7200\text{ s}$) so evaluation budgets terminate strictly on physical simulation count. Pairwise statistical significance is assessed via non-parametric two-sided and one-sided paired Wilcoxon signed-rank tests (exact distribution when $n \le 20$).
+
+\section{Results and Discussion}
+
+\subsection{First-Cycle Calibration Across Five Chemistries}
+
+Table~\ref{tab:main200}, Table~\ref{tab:chem_mode}, and Fig.~\ref{fig:main200} summarize our main benchmark results over all 200 first-cycle inverse tasks. Because full-sample mean improvements can be amplified by heavy-tailed failures in baseline runs, we report full-sample means alongside 5\%- and 10\%-trimmed means, medians, interquartile ranges (IQR), 95th percentiles ($\text{P}_{95}$), and a restricted non-catastrophic comparison. Under strictly matched backbone and reasoning effort (\texttt{DeepSeek-V4.1-Flash-1017, effort=medium}), our framework reduces full-sample mean total MAPE \textbf{$13.1\times$} ($1.980\%$ vs.\ $25.930\%$), 5\%-trimmed mean \textbf{$8.3\times$} ($1.285\%$ vs.\ $10.625\%$), 10\%-trimmed mean \textbf{$6.1\times$} ($1.040\%$ vs.\ $6.379\%$), median MAPE \textbf{$4.9\times$} ($0.530\%$ vs.\ $2.581\%$), IQR ($1.737\%$ vs.\ $8.507\%$), and $\text{P}_{95}$ ($9.62\%$ vs.\ $120.94\%$) relative to matched \emph{Battery-Sim-Agent}, while reducing mean RMSE from $0.953$ to $0.234$. Crucially, even when excluding all $22$ baseline catastrophic collapses ($>50\%$ MAPE) and evaluating strictly on the $n=178$ non-catastrophic subset, our framework still lowers mean MAPE \textbf{$3.35\times$} ($1.511\%$ vs.\ $5.056\%$, $10\%$-trimmed $0.878\%$ vs.\ $3.306\%$, median $0.445\%$ vs.\ $1.945\%$), winning $153/178$ cases (one-sided Wilcoxon $p = 1.41 \times 10^{-22}$). Paired comparison across all $200$ cases confirms systematic dominance ($p = 5.24 \times 10^{-27}$ overall, winning $175/200$ cases; $84/100$ on Regular with $p = 1.73 \times 10^{-13}$; $91/100$ on Extreme with $p = 2.20 \times 10^{-15}$), while Theorem~1 and Operator~3 completely eliminate catastrophic errors ($0/200$ cases $>50\%$ vs.\ $22/200$ for the baseline, max MAPE $32.8\%$ vs.\ $558.9\%$), eliminate no-harm violations ($0/200$ vs.\ $6/200$), and reduce mean simulations by \textbf{$26.2\%$} ($73.8$ vs.\ $100.1$).
+
+\begin{table*}[!t]
+\centering
+\caption{First-cycle DFN calibration performance across all 200 benchmark tasks (100 Regular multi-parameter + 100 Extreme single-parameter across five chemistries, simulation budget $B=100$), reporting full-sample mean, 10\%-trimmed mean, median, 95th percentile ($\text{P}_{95}$), RMSE, tail failures, no-harm violations, and paired one-sided Wilcoxon $p$-values vs.\ matched-effort \emph{Battery-Sim-Agent} (\texttt{flash, med}; \texttt{DeepSeek-V4.1-Flash-1017}).}
+\label{tab:main200}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+Group ($n$) & Method (Model, Effort) & Mean MAPE & 10\%-Trim. & Med.\ MAPE & $\text{P}_{95}$ & Mean RMSE & $>50\%$ / $>100\%$ & No-Harm Viol. & Mean Evals & Win Rate ($p$) \\
+\midrule
+\multirow{4}{*}{Overall (200)}
+& Paper \cite{chen2026batterysimagent} (flash, med) & 25.930 & 6.379 & 2.581 & 120.94 & 0.953 & 22 / 12 & 6 & 100.1 & -- \\
+& \textbf{Ours (flash, med)} & \textbf{1.980} & 1.040 & \textbf{0.530} & 9.62 & \textbf{0.234} & \textbf{0 / 0} & \textbf{0} & 73.8 & \textbf{175/200} ($5.24\times 10^{-27}$) \\
+& Ours (flash, max) & 2.195 & \textbf{0.989} & 0.535 & \textbf{9.20} & 0.277 & 0 / 0 & 0 & 69.3 & -- ($p_{\text{vs med}}=0.561$) \\
+& Ours (gpt-oss-120b, med) & 17.479 & 6.154 & 3.649 & 66.75 & 0.967 & 15 / 7 & 0 & 31.2 & 79/200 ($0.204$) \\
+\midrule
+\multirow{4}{*}{Regular (100)}
+& Paper \cite{chen2026batterysimagent} (flash, med) & 12.865 & 3.764 & 1.915 & 62.69 & 0.738 & 6 / 2 & 1 & 100.0 & -- \\
+& \textbf{Ours (flash, med)} & \textbf{2.155} & 1.089 & 0.646 & \textbf{10.85} & \textbf{0.280} & \textbf{0 / 0} & \textbf{0} & 76.8 & \textbf{84/100} ($1.73\times 10^{-13}$) \\
+& Ours (flash, max) & 2.845 & \textbf{1.030} & \textbf{0.554} & 14.09 & 0.363 & 0 / 0 & 0 & 71.5 & -- \\
+& Ours (gpt-oss-120b, med) & 12.531 & 6.111 & 3.223 & 63.16 & 0.971 & 6 / 2 & 0 & 30.6 & -- \\
+\midrule
+\multirow{4}{*}{Extreme (100)}
+& Paper \cite{chen2026batterysimagent} (flash, med) & 38.995 & 11.806 & 2.917 & 242.20 & 1.167 & 16 / 10 & 5 & 100.1 & -- \\
+& \textbf{Ours (flash, med)} & 1.806 & 1.001 & \textbf{0.383} & \textbf{5.33} & \textbf{0.188} & \textbf{0 / 0} & \textbf{0} & 70.8 & \textbf{91/100} ($2.20\times 10^{-15}$) \\
+& Ours (flash, max) & \textbf{1.546} & \textbf{0.979} & 0.422 & 5.67 & 0.191 & 0 / 0 & 0 & 67.1 & -- \\
+& Ours (gpt-oss-120b, med) & 22.427 & 6.211 & 3.969 & 75.92 & 0.963 & 9 / 5 & 0 & 31.7 & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Detailed chemistry $\times$ mode mean MAPE (\%) breakdown across all 10 benchmark cells ($n=20$ cases per cell). Values in parentheses give median MAPE and mean RMSE for \textbf{Ours (flash, med)}, and median MAPE for \textbf{Ours (gpt-oss-120b, med)}. Published reference values are from Chen et al.\ \cite{chen2026batterysimagent} Table~2.}
+\label{tab:chem_mode}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Mode & Chemistry & Paper OSS \cite{chen2026batterysimagent} & Paper o3 \cite{chen2026batterysimagent} & Ours OSS (med) & Paper (flash, med) & \textbf{Ours (flash, med)} & Ours (flash, max) \\
+\midrule
+\multirow{5}{*}{Regular}
+& Chen2020   & 38.05 & 12.60 & 14.70 (5.30)  & 31.14 & \textbf{2.714} (1.611, 0.348) & 3.417 \\
+& ORegan2022 & 46.34 & 34.18 & 21.82 (10.94) & 22.09 & \textbf{6.160} (2.885, 0.826) & 9.348 \\
+& Ecker2015  & \textbf{7.63} & 0.77 & 17.45 (2.34)  & 2.28  & 0.517 (0.243, 0.042)          & \textbf{0.492} \\
+& Prada2013  & 23.74 & 5.97  & 2.32 (1.13)   & 1.79  & 0.745 (0.091, 0.081)          & \textbf{0.464} \\
+& Marquis2019& 9.55  & 1.27  & 6.38 (2.50)   & 7.03  & 0.639 (0.530, 0.100)          & \textbf{0.502} \\
+\midrule
+\multirow{5}{*}{Extreme}
+& Chen2020   & 23.66 & 23.38 & 10.70 (6.27)  & 60.96 & \textbf{1.907} (1.048, 0.234) & 2.355 \\
+& ORegan2022 & 50.88 & 19.44 & 39.24 (9.55)  & 60.32 & 4.840 (2.001, 0.497)          & \textbf{2.676} \\
+& Ecker2015  & \textbf{45.47} & 27.85 & 55.66 (4.85)  & 58.25 & \textbf{0.370} (0.115, 0.022) & 0.957 \\
+& Prada2013  & 23.96 & 59.14 & 2.99 (1.30)   & 5.88  & 0.588 (0.148, 0.074)          & \textbf{0.520} \\
+& Marquis2019& 19.50 & 48.34 & 3.56 (3.00)   & 9.56  & 1.323 (1.013, 0.116)          & \textbf{1.221} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_main_200_benchmark.pdf}
+\caption{Main 200-case first-cycle benchmark across five chemistries. (a) Distribution of total MAPE across all 200 tasks showing that $100\%$ of \textbf{Ours (\texttt{flash, med})} runs finish below $33\%$ MAPE with $0/200$ catastrophic ($>50\%$) or no-harm failures vs.\ $22/200$ catastrophic errors in matched \emph{Battery-Sim-Agent}. (b) Case-by-case paired scatter demonstrating an $87.5\%$ win rate ($175/200$, one-sided Wilcoxon $p = 5.24 \times 10^{-27}$). (c) Per-cell mean MAPE across all $10$ chemistry $\times$ mode subsets, where \textbf{Ours (\texttt{flash, med})} outperforms matched \emph{Battery-Sim-Agent} on $10/10$ cells and \textbf{Ours (\texttt{gpt-oss-120b})} beats published \emph{Battery-Sim-Agent-OSS} on $8/10$ cells.}
+\label{fig:main200}
+\end{figure*}
+
+Breakdown by chemistry $\times$ mode (Table~\ref{tab:chem_mode}) confirms that \texttt{Ours (flash, med)} outperforms the matched \texttt{Paper (flash, med)} reproduction across \textbf{all 10/10 cells}---delivering up to two-order-of-magnitude gains on severe DAE-stiff chemistries such as Extreme \texttt{Ecker2015} ($0.370\%$ vs.\ $58.25\%$) and Extreme \texttt{Chen2020} ($1.907\%$ vs.\ $60.96\%$)---and outperforms the published \texttt{GPT-o3} mean ($23.29\%$ overall) by an order of magnitude. Cross-model evaluation on open-weight \texttt{gpt-oss-120b} (\texttt{effort=medium}) further validates architecture transferability: even though \texttt{gpt-oss-120b} averages only $31.2$ evaluations due to premature conversational termination in multi-round tool loops ($22.0\%$ retry rate), it reduces overall mean MAPE to \textbf{$17.479\%$} with zero no-harm violations and beats the published \texttt{Battery-Sim-Agent-OSS} benchmark on \textbf{$8/10$ cells} (lagging only in \texttt{Ecker2015}, where five high-$R_n$ outlier runs exited prematurely after 26--31 evaluations despite strong medians of $2.34\%$ Regular and $4.85\%$ Extreme).
+
+\subsection{Physically Isolated Ablations and the Regime-Dependent Performance Boundary}
+
+Table~\ref{tab:ablation} and Table~\ref{tab:scaling} (visualized in Fig.~\ref{fig:ablation}) resolve the central mechanistic question: what is the individual contribution of each mathematical operator versus unconstrained LLM reasoning, and across which physical regimes do neuro-symbolic constraints outperform an unconstrained Python-scripting \texttt{Bare Agent}? Importantly, pooling separable 1D tasks with coupled 9D tasks into a single aggregate average distorts comparisons across heterogeneous optimization regimes; therefore, we strictly stratify ablations by physical regime (\texttt{SINGLE\_10}, \texttt{MULTI\_10}, and the complete $n=20$ stiff \texttt{ORegan2022} population).
+
+\begin{table*}[!t]
+\centering
+\caption{Regime-stratified physically isolated component ablations (all at \texttt{effort=medium}, $B=100$, with \texttt{Full (max)} as reference). Top: stratified \texttt{ablation20} split strictly into \texttt{SINGLE\_10} ($n=10$) and \texttt{MULTI\_10} ($n=10$) without cross-regime pooling. Bottom: five-way ablation across the full \texttt{ORegan2022} stiff coupled population (\texttt{ORegan20}, $n=20$), reporting two-sided Wilcoxon $p_{\text{two}}$ and two-sided Fisher exact $p$ on severe $>30\%$ tail failures vs.\ \textbf{Full (med)}.}
+\label{tab:ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{Panel A: Stratified \texttt{ablation20} by Physical Regime (\texttt{SINGLE\_10} $n=10$ / \texttt{MULTI\_10} $n=10$)}} \\
+\midrule
+Variant & Single Mean (Med.) & Single Max & Single $p_{\text{two}}$ & Multi Mean (Med.) & Multi Max & Multi $p_{\text{two}}$ & Evals (S / M) \\
+\midrule
+Paper (med) & 44.122 (2.237) & 357.632 & \textbf{0.0020} & 1.640 (1.140) & 6.159 & \textbf{0.0137} & 100.0 / 100.0 \\
+Pure Numerical (w/o LLM) & 70.453 (1.346) & 407.661 & \textbf{0.0039} & 2.066 (1.691) & 6.183 & \textbf{0.0039} & 95.3 / 100.0 \\
+w/o Trust-Region (Op.~3) & 2.803 (0.250) & 22.604 & 0.7695 & 0.878 (0.401) & 2.315 & 0.2754 & 68.0 / 98.4 \\
+w/o Jacobian/FIM (Op.~2) & 2.412 (0.021) & 23.620 & 0.7695 & 0.648 (0.348) & 3.556 & 1.0000 & 51.6 / 99.8 \\
+w/o Safety Gate (Op.~1) & 1.578 (0.017) & 11.607 & 0.7695 & 0.624 (0.483) & 2.172 & 0.8457 & 72.7 / 89.3 \\
+Bare Agent (Coding, med) & \textbf{0.060} (\textbf{0.000}) & -- & 0.0645 & 0.768 (0.537) & 2.209 & 0.9219 & \textbf{33.8} / 99.7 \\
+\textbf{Full (med)} & 1.385 (0.132) & \textbf{4.566} & -- & \textbf{0.642} (\textbf{0.419}) & \textbf{1.645} & -- & 62.6 / 87.8 \\
+Full (max) & 1.001 (0.285) & 5.015 & -- & 0.709 (0.554) & 2.916 & -- & 60.0 / 81.7 \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Panel B: Full Stiff Coupled \texttt{ORegan2022} Population Five-Way Ablation (\texttt{ORegan20}, $n=20$, effort=medium)}} \\
+\midrule
+Variant & Mean MAPE & Med.\ MAPE & Max MAPE & $>30\%$ / $>50\%$ & Fisher $p$ ($>30\%$) & Wilcoxon $p_{\text{two}}$ & Mean Evals \\
+\midrule
+\textbf{Full (med)} & \textbf{6.160} & 2.885 & \textbf{26.48} & \textbf{0 / 0} & -- & -- & 86.0 \\
+w/o Safety Gate (Op.~1) & 7.315 & 2.881 & 48.00 & 1 / 0 & 1.0000 & 0.2162 & 90.0 \\
+w/o Trust-Region (Op.~3) & 11.534 & 2.660 & 73.59 & 2 / 2 & 0.4872 & 0.2611 & 91.0 \\
+Bare Agent (Coding, med) & 15.911 & 5.758 & 70.21 & 3 / 3 & 0.2308 & \textbf{0.0032} & 99.7 \\
+w/o Jacobian/FIM (Op.~2) & 27.778 & \textbf{2.454} & 223.95 & 5 / 2 & \textbf{0.0471} & 0.1893 & 70.5 \\
+Full (max) (ref.) & 9.348 & 2.576 & 48.15 & 2 / 0 & 0.4872 & 0.9273 & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Regime-dependent performance boundary comparing budget-matched numerical coding agent (\texttt{Bare (med)}) vs.\ our hybrid solver (\texttt{Full (med)} and \texttt{Full (max)}) across seven regimes spanning 1D scalar root-finding through full 40-case coupled 9D NMC811 and noisy commercial cells.}
+\label{tab:scaling}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Physical Coupling \& Noise Regime & $n$ & Bare (med) Mean / Med. & \textbf{Full (med)} Mean / Med. & Full (max) Mean / Med. & Evals (Bare / Full) & Win Rate & Wilcoxon $p_{\text{two}}$ ($p_{\text{one}}$) \\
+\midrule
+1D Smooth Synthetic (Single) & 10 & \textbf{0.060} / \textbf{0.000} & 1.385 / 0.132 & 1.001 / 0.285 & \textbf{33.8} / 62.6 & 3/10 & 0.0645 (0.9756) \\
+3D Coupled 200-Cycle SEI (Case~3) & 1 & 1.444 / -- & \textbf{0.524} / -- & \textbf{0.000} / -- & 60.0 / \textbf{46.0} & 1/1 & -- \\
+9D Moderate Coupled (Multi) & 10 & 0.768 / 0.537 & \textbf{0.642} / \textbf{0.419} & 0.709 / 0.554 & 99.7 / \textbf{87.8} & 4/10 & 0.9219 (0.4609) \\
+9D \texttt{Chen2020} Full Pop. & 20 & 4.241 / 2.683 & \textbf{2.714} / \textbf{1.611} & 3.417 / 1.507 & 99.8 / \textbf{77.8} & 11/20 & 0.2943 (0.1471) \\
+9D Stiff \texttt{ORegan2022} Full Pop. & 20 & 15.911 / 5.758 & \textbf{6.160} / 2.885 & 9.348 / \textbf{2.576} & 99.7 / \textbf{86.0} & \textbf{15/20} & \textbf{0.0032} (0.0016) \\
+9D Combined NMC811 Full Pop. & 40 & 10.076 / 3.272 & \textbf{4.437} / \textbf{1.981} & 6.383 / 2.001 & 99.7 / \textbf{82.0} & \textbf{26/40} & \textbf{0.0044} (0.0022) \\
+10D Noisy Real Commercial Cells & 9 & 62.051 / 54.672 & \textbf{48.693} / \textbf{26.467} & 55.301 / 26.887 & 99.9 / \textbf{73.8} & 4/9 & 0.8203 (0.4102) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_ablation_and_scaling.pdf}
+\caption{Regime-stratified ablations and the performance boundary vs.\ coding agents. (a) Five-way ablation across the full stiff \texttt{ORegan2022} population (\texttt{ORegan20}, $n=20$): removing Jacobian/FIM elevates $>30\%$ severe tail failures from $0/20$ to $5/20$ (two-sided Fisher $p=0.0471$) and inflates mean MAPE $4.5\times$ ($27.78\%$ vs.\ $6.16\%$), while removing Trust-Region doubles mean error ($11.53\%$ with $2/20$ $>50\%$ collapses). (b) Regime-dependent performance boundary across six regimes: \texttt{Bare Coding Agent} excels on smooth 1D cases ($0.06\%$ vs.\ $1.39\%$), whereas \texttt{Full Hybrid} statistically dominates 9D coupled NMC811 cells (\texttt{Combined NMC811}, $n=40$, $4.44\%$ vs.\ $10.08\%$, $p_{\text{two}}=0.0044$) and stiff \texttt{ORegan20} ($6.16\%$ vs.\ $15.91\%$, $p_{\text{two}}=0.0032$). (c) Paired case-by-case comparison on \texttt{ORegan20} ($n=20$), where \texttt{Full} wins $15/20$ cases with $0$ vs.\ $3$ $>50\%$ collapses.}
+\label{fig:ablation}
+\end{figure*}
+
+Three rigorous conclusions emerge from these regime-stratified experiments:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{LLM + Numerical Synergy Is Essential:} On \texttt{ablation20} (Table~\ref{tab:ablation}, Panel~A), stripping either LLM causal reasoning (\texttt{Pure Numerical}: $70.45\%$ Single, $2.07\%$ Multi, $p=0.0039$) or structured numerical refinement (\texttt{Paper}: $44.12\%$ Single, $1.64\%$ Multi, $p=0.0020$--$0.0137$) significantly degrades performance relative to \texttt{Full (med)} ($1.39\%$ Single, $0.64\%$ Multi). On moderate $n=10$ subsets, removing any single operator does not yield statistically significant median differences ($p_{\text{two}} = 0.275$--$1.000$) because the capable LLM reasoner can still rescue benign landscapes via ad-hoc search.
+\item \textbf{Tail Protection on Stiff 9D Calibration (\texttt{ORegan20}):} Extending the five-way ablation across the complete $n=20$ stiff \texttt{ORegan2022} population (Table~\ref{tab:ablation}, Panel~B; Fig.~\ref{fig:ablation}a) exposes clear mechanistic failure modes in worst-case reliability rather than median shifts. Stripping \texttt{Operator~2 (Jacobian/FIM)} causes five severe $>30\%$ failures ($5/20$ vs.\ $0/20$, two-sided Fisher $p = 0.0471$) and quadruples mean MAPE ($27.778\%$ vs.\ $6.160\%$, max $223.95\%$), even though benign cases keep a slightly lower median ($2.454\%$ vs.\ $2.885\%$, Wilcoxon $p_{\text{two}} = 0.189$). Removing \texttt{Operator~3 (Trust-Region)} introduces $2/20$ catastrophic $>50\%$ collapses (max $73.59\%$) and nearly doubles mean MAPE ($11.534\%$, $p_{\text{two}} = 0.261$; across $n=28$ combined multi-parameter ablations, $8.456\%$ vs.\ $4.574\%$, $p_{\text{two}} = 0.164$). Removing \texttt{Operator~1 (Safety Gate)} increases max error to $48.00\%$ (mean $7.315\%$, $p_{\text{two}} = 0.216$). Thus, the operators act specifically as \textbf{tail-risk stabilizers} under coupled stiffness.
+\item \textbf{Empirical Regime-Dependent Performance Boundary vs.\ \texttt{Bare Agent}:} Benchmarking against the Python-scripting \texttt{Bare Agent} across all seven regimes (Table~\ref{tab:scaling}, Fig.~\ref{fig:ablation}b--c) clarifies exactly when physics-constrained operators are warranted. On smooth, separable 1D problems (\texttt{SINGLE\_10}), \texttt{Bare} writes scalar SciPy root-finders and wins decisively ($0.060\%$ vs.\ $1.385\%$, $33.8$ vs.\ $62.6$ evals, $p_{\text{two}} = 0.0645$), because a fixed 9D warm-up and trust-region schedule imposes unnecessary exploration overhead. On 9D \texttt{Chen2020} ($n=20$), \texttt{Full (med)} holds an advantage ($2.714\%$ vs.\ $4.241\%$ mean, $1.611\%$ vs.\ $2.683\%$ median, $77.8$ vs.\ $99.8$ evals) that has not yet reached significance alone ($p_{\text{two}} = 0.2943$). Crucially, on the full \textbf{stiff 9D \texttt{ORegan2022} population} ($n=20$), \texttt{Bare} exhausts $99.7/100$ evaluations yet suffers $3/20$ $>50\%$ collapses (up to $70.21\%$), whereas \texttt{Full (med)} wins \textbf{$15/20$ cases} with zero $>30\%$ errors ($6.160\%$ vs.\ $15.911\%$ mean, $2.885\%$ vs.\ $5.758\%$ median, \textbf{$p_{\text{two}} = 0.0032$}, $p_{\text{one}} = 0.0016$). Pooled across the entire unbiased \textbf{$40$-case 9D NMC811 population} (\texttt{Chen2020} + \texttt{ORegan2022}), \texttt{Full (med)} achieves \textbf{$4.437\%$ mean / $1.981\%$ median} vs.\ \texttt{Bare} $10.076\% / 3.272\%$, winning \textbf{$26/40$ cases} (\textbf{$p_{\text{two}} = 0.0044$}, $p_{\text{one}} = 0.0022$). This establishes a clear engineering criterion: scalar coding agents belong on decoupled 1D tasks, whereas neuro-symbolic trust-region operators become statistically indispensable on stiff, high-dimensional coupled inverse problems.
+\end{enumerate}
+
+\subsection{Long-Horizon SEI Degradation and Real-World Commercial Batteries}
+
+Table~\ref{tab:sei_real} and Fig.~\ref{fig:sei_real} report results on 200-cycle SEI degradation and the nine commercial battery cells. On the 5-case SEI benchmark ($B=60$), \texttt{Ours (max)} achieves \textbf{$0.0000\%$ MAPE across all 5 cases} in $26.4$ mean evaluations, and \texttt{Ours (med)} achieves \textbf{$0.2775\%$} in $26.0$ evaluations---well below published \texttt{Battery-Sim-Agent} benchmarks ($1.37\%$ OSS / $1.77\%$ o3). Because cases~0, 1, 2, and 4 involve single-parameter perturbations (where \texttt{Bare} matches $0.000\%$ on 4/5 cases), \texttt{case\_3} (simultaneous 3-parameter SEI perturbation, $15.49\%$ baseline) provides the decisive coupled test: here \texttt{Ours (med)} ($0.5242\%$, $46$ evals) and \texttt{Ours (max)} ($0.0000\%$) markedly outperform \texttt{Bare (med)} ($1.4442\%$, $60$ evals).
+
+\begin{table*}[!t]
+\centering
+\caption{Long-horizon 200-cycle SEI degradation ($B=60$) and 9-cell real-world commercial calibration ($B=100$; C/20 active-current \texttt{I\_mape} mask). \texttt{Q/I/V} values denote channel-specific MAPE (\%) for \textbf{Ours (med)}.}
+\label{tab:sei_real}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Suite & Case / Repository Group & Baseline MAPE & Bare (med) MAPE (Evals) & \textbf{Ours (med)} MAPE (Q/I/V, Evals) & Ours (max) MAPE \\
+\midrule
+\multirow{6}{*}{200-Cycle SEI (Chen2020)}
+& case\_0 (1 param) & 3.05 & \textbf{0.0000} (3) & \textbf{0.0000} (0.00/0.00/0.00, 18) & \textbf{0.0000} (21) \\
+& case\_1 (1 param) & 74.95 & \textbf{0.0000} (26) & 0.8288 (0.04/0.75/0.04, 30) & \textbf{0.0000} (39) \\
+& case\_2 (degenerate) & 0.00 & \textbf{0.0000} (2) & \textbf{0.0000} (0.00/0.00/0.00, 15) & \textbf{0.0000} (14) \\
+& case\_3 (3 coupled params) & 15.49 & 1.4442 (60) & \textbf{0.5242} (0.05/0.38/0.09, 46) & \textbf{0.0000} (23) \\
+& case\_4 (1 param) & 1.39 & \textbf{0.0000} (60) & 0.0346 (0.00/0.03/0.00, 21) & \textbf{0.0000} (35) \\
+\cmidrule{2-6}
+& \textbf{SEI 5-Case Mean} (Ref: OSS 1.37 / o3 1.77 \cite{chen2026batterysimagent}) & 18.98 & 0.2888 (30.2) & \textbf{0.2775} (26.0) & \textbf{0.0000} (26.4) \\
+\midrule
+\multirow{13}{*}{Real-World Cells (9)}
+& \texttt{calce\_CS2\_33} & 170.9 & \textbf{23.66} (100) & 25.86 (17.0/6.1/2.8, 56) & 26.89 \\
+& \texttt{calce\_CS2\_35} & 283.1 & 112.18 (100) & 24.83 (13.6/8.6/2.7, 59) & \textbf{23.07} \\
+& \texttt{calce\_CX2\_16} & 259.3 & 26.24 (100) & 25.25 (14.5/7.6/3.1, 100) & \textbf{24.44} \\
+& \texttt{nasa\_B0005} & 483.5 & \textbf{74.23} (100) & 77.90 (10.0/57.7/10.3, 100) & 119.70 \\
+& \texttt{nasa\_B0006} & 452.4 & 121.90 (100) & \textbf{72.80} (0.0/64.4/8.4, 81) & 79.72 \\
+& \texttt{nasa\_B0007} & 456.0 & \textbf{54.67} (100) & 63.16 (0.1/54.8/8.3, 99) & 81.24 \\
+& \texttt{nasa\_B0018} & 388.0 & \textbf{80.04} (100) & 97.05 (9.8/54.9/32.3, 74) & 93.16 \\
+& \texttt{oxford\_Cell1} & 41.2 & 41.06 (99) & 26.47 (16.9/6.6/3.0, 45) & \textbf{24.62} \\
+& \texttt{oxford\_Cell2} & 41.8 & \textbf{24.49} (100) & 24.92 (20.4/1.6/2.9, 50) & 24.88 \\
+\cmidrule{2-6}
+& CALCE\_3 Mean (Med.) & -- & 54.03 (26.24) & \textbf{25.32} (25.25) & \textbf{24.80} (24.44) \\
+& NASA\_4 Mean (Med.) & -- & 82.71 (77.13) & \textbf{77.73} (75.35) & 93.45 (87.20) \\
+& Oxford\_2 Mean (Med.) & -- & 32.77 (32.77) & \textbf{25.69} (25.69) & \textbf{24.75} (24.75) \\
+& \textbf{ALL\_9 Mean (Med.)} & 286.2 & 62.05 (54.67) & \textbf{48.69} (\textbf{26.47}) & 55.30 (26.89) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_sei_and_real_world.pdf}
+\caption{Long-horizon SEI degradation and real commercial cell validation. (a) Per-case 200-cycle SEI MAPE showing exact $0.0000\%$ recovery under \texttt{Full (max)} and $2.8\times$ advantage over \texttt{Bare (med)} on 3-parameter coupled \texttt{case\_3}. (b) Commercial battery total MAPE across CALCE, NASA, and Oxford cells (\texttt{Full (med)} median $26.47\%$ vs.\ \texttt{Bare (med)} $54.67\%$). (c1)--(c3) Simulated vs.\ experimental terminal voltage trajectory overlays on \texttt{calce\_CS2\_35} ($V_{\text{MAPE}}=2.66\%$), \texttt{nasa\_B0006} ($V_{\text{MAPE}}=8.43\%$), and \texttt{oxford\_Cell2} ($V_{\text{MAPE}}=2.92\%$), illustrating plateau alignment alongside CV-to-rest timing offsets on NASA cells.}
+\label{fig:sei_real}
+\end{figure*}
+
+On the 9 real commercial cells, \texttt{Ours (med)} lowers overall mean MAPE from $286.2\%$ baseline (and $62.05\%$ \texttt{Bare}) to \textbf{$48.69\%$} and halves median MAPE relative to \texttt{Bare} (\textbf{$26.47\%$ vs.\ $54.67\%$}, Fig.~\ref{fig:sei_real}b) while eliminating $>100\%$ collapses ($0/9$ vs.\ $2/9$ for \texttt{Bare}, which diverges to $112.18\%$ on \texttt{calce\_CS2\_35} and $121.90\%$ on \texttt{nasa\_B0006}). However, paired Wilcoxon comparison across all nine heterogeneous cells does not reach statistical significance ($4/9$ wins, $p_{\text{two}}=0.8203$), because NASA 18650 cells remain dominated by structural isothermal-DFN bias ($77.73\%$ mean / $75.35\%$ median MAPE). Crucially, channel decomposition explains this dichotomy: on CALCE and Oxford pouch cells, voltage errors drop to \textbf{$2.66\text{--}3.14\%$} (representative overlays in Fig.~\ref{fig:sei_real}c1,c3), confirming faithful electrochemical curve fitting while remaining total MAPE ($24.83\text{--}26.47\%$) reflects isothermal model mismatch over multi-step schedules. On NASA 18650 cells (\texttt{B0005}--\texttt{B0018}), capacity matches closely (\texttt{Q\_mape} $= 0.02\%$ on \texttt{B0006} and $0.08\%$ on \texttt{B0007}; Fig.~\ref{fig:sei_real}c2), whereas \texttt{I\_mape} ($54.8\text{--}64.4\%$) stems from unmodeled thermal rise and contact resistance shifting the CV-to-rest switching boundary. Honest interpretation therefore recognizes that structured priors prevent catastrophic real-cell divergence, while fully closing commercial aging residuals requires electro-thermal model extensions.
+
+\subsection{Fisher-Driven Active Diagnostic Protocol Design (Operator~4)}
+
+\begin{table*}[!t]
+\centering
+\caption{Operator~4 Fisher D-optimal active diagnostic protocol selection across $n=20$ multi-parameter cases ($4$ per chemistry across all five chemistries). Starting from a $0.2\text{C}$ CC--CV trace ($B_{\text{init}}=50$), Phase~2 adds $50$ evaluations on either continued $0.2\text{C}$ (\texttt{Single}), a random 2nd protocol (\texttt{Random}), or Operator~4's \emph{in-silico} \texttt{D-Optimal} choice; metrics report unseen held-out C-rate MAPE (Mean / Med.) and ground-truth parameter log-error $\|\hat{z}-z^\star\|_2$ (S / R / D).}
+\label{tab:op4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Chemistry Group ($n=4$ each) & Mean $\Delta\log\det F$ & Single Unseen (Mean / Med.) & Random Unseen (Mean / Med.) & \textbf{D-Opt Unseen} (Mean / Med.) & All-Pool Mean (S / R / D) & $\log L_2$ Mean (S / R / D) \\
+\midrule
+Chen2020   & +41.7 & 81.37\% / 83.71\% & 125.46\% / 126.52\% & \textbf{20.26\%} / \textbf{20.52\%} & -- & 0.334 / 0.358 / 0.558 \\
+ORegan2022 & +48.3 & 73.23\% / 80.33\% & 73.36\% / 67.64\%   & \textbf{70.76\%} / \textbf{55.36\%} & -- & 0.499 / 0.494 / 0.565 \\
+Prada2013  & +35.4 & 41.88\% / 28.45\% & 33.40\% / 1.56\%    & \textbf{1.39\%} / \textbf{1.20\%}   & -- & 0.460 / 0.455 / \textbf{0.391} \\
+Ecker2015  & +44.7 & 19.47\% / 19.47\% & 23.48\% / 24.04\%   & \textbf{16.35\%} / \textbf{16.35\%} & -- & 0.383 / 0.389 / \textbf{0.345} \\
+Marquis2019& +34.8 & 9.87\% / 10.41\%  & 5.83\% / 6.66\%     & \textbf{2.92\%} / \textbf{3.14\%}   & -- & 0.522 / 0.525 / \textbf{0.463} \\
+\midrule
+\textbf{Overall Mean ($n=20$)}   & \textbf{+41.0} & 45.16\% & 52.30\% & \textbf{22.34\%} & 37.89\% / 37.74\% / \textbf{18.41\%} & \textbf{0.4395} / 0.4440 / 0.4644 \\
+\textbf{Overall Median ($n=20$)} & --    & 34.42\% & 28.61\% & \textbf{12.15\%} & -- & \textbf{0.3963} / 0.4334 / 0.4310 \\
+\midrule
+\multicolumn{7}{@{}l}{\small Two-sided Wilcoxon ($n=20$): Unseen MAPE \textbf{D-Opt $<$ Single}: $15/20$ ($p_{\text{two}}=0.0152$, $p_{\text{one}}=0.0076$); \textbf{D-Opt $<$ Random}: $14/20$ ($p_{\text{two}}=0.0333$, $p_{\text{one}}=0.0167$); $\log L_2$: $p_{\text{two}}=0.9702$ / $0.9358$.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_operator4_active_protocol.pdf}
+\caption{Operator~4 \emph{in-silico} Fisher D-optimal active diagnostic protocol design ($n=20$ across five chemistries). (a) Cross-protocol unseen held-out extrapolation MAPE: D-optimal selection reduces mean error from $45.16\%$ (\texttt{Single}, $15/20$ wins, $p_{\text{two}}=0.0152$) and $52.30\%$ (\texttt{Random}, $14/20$ wins, $p_{\text{two}}=0.0333$) to $22.34\%$, and lowers median error to $12.15\%$. (b) Chemistry-level unseen MAPE showing \texttt{D-Opt} wins mean error across all $5/5$ chemistries (highlighting \texttt{Prada2013}: $41.88\% \to 1.39\%$, and \texttt{Chen2020}: $81.37\% \to 20.26\%$). (c) Empirical Fisher information gain $\Delta\log\det(F_t+\epsilon I)$ ($+30.7$ to $+51.8$, mean $+41.0$) across all 20 cells grouped by chemistry.}
+\label{fig:op4}
+\end{figure*}
+
+Empirical verification of Theorem~3 across all $n=20$ five-chemistry cells is reported in Table~\ref{tab:op4} and Fig.~\ref{fig:op4}. After calibrating solely on a gentle $0.2\text{C}$ profile ($B_{\text{init}}=50$), single-protocol twins generalize poorly to unseen high C-rates ($45.16\%$ mean / $34.42\%$ median unseen MAPE), and adding a random second protocol degrades mean extrapolation ($52.30\%$ mean / $28.61\%$ median). By contrast, selecting the second protocol via Eq.~\eqref{eq:d_optimal} increases the empirical Fisher log-determinant by an average of \textbf{$+41.0$} ($+30.7$ to $+51.8$), cutting unseen extrapolation MAPE to \textbf{$22.34\%$ mean} and \textbf{$12.15\%$ median} (and all-pool MAPE from $37.89\%$ / $37.74\%$ to $18.41\%$). Both primary two-sided paired Wilcoxon comparisons pass statistical significance: \texttt{D-Opt} outperforms \texttt{Single} on \textbf{$15/20$ cases} ($p_{\text{two}} = 0.0152$, $p_{\text{one}} = 0.0076$) and outperforms \texttt{Random} on \textbf{$14/20$ cases} ($p_{\text{two}} = 0.0333$, $p_{\text{one}} = 0.0167$), winning mean unseen error across \textbf{all $5/5$ chemistries} (\texttt{Prada2013}: $41.88\% \to 1.39\%$; \texttt{Chen2020}: $81.37\% \to 20.26\%$; \texttt{Marquis2019}: $9.87\% \to 2.92\%$; \texttt{Ecker2015}: $19.47\% \to 16.35\%$). Meanwhile, full 9D Euclidean parameter log-distance $\|\hat{z}-z^\star\|_2$ shows no statistically significant difference across arms ($0.4395$ Single / $0.4440$ Random / $0.4644$ D-Opt, $p_{\text{two}} = 0.970$ / $0.936$), although D-optimal improves parameter recovery on \texttt{Prada2013}, \texttt{Ecker2015}, and \texttt{Marquis2019}. Physically, this divergence aligns with Theorem~3: under a 50-evaluation Phase-2 budget in a 9D partially identifiable DFN manifold, greedy maximization of $\log\det(F_t + \epsilon I)$ selectively contracts uncertainty along observable cycling-response eigenvectors---dramatically stabilizing cross-C-rate terminal predictions even when unidentifiable null-space coordinates remain dispersed.
+
+\subsection{Computational Efficiency and Reasoning-Effort Sensitivity}
+
+Table~\ref{tab:compute} and Fig.~\ref{fig:efficiency} quantify evaluation efficiency, reasoning turns, token cost, and effort sensitivity across all experimental suites. Because PyBaMM DFN integration is the physical bottleneck in battery calibration, cutting mean evaluations on the 200-case benchmark from $100.1$ (\texttt{Paper}) to \textbf{$73.8$} (\texttt{Ours med}) directly eliminates $26.2\%$ of simulator runs while attaining $13.1\times$ higher accuracy. Equally important, sensitivity analysis between \texttt{effort=medium} and \texttt{effort=max} demonstrates strict robustness against effort inflation: paired Wilcoxon comparison across all 200 cases finds no significant difference ($p = 0.5613$), with \texttt{medium} achieving slightly lower overall mean MAPE ($1.980\%$ vs.\ $2.195\%$) and real-world mean MAPE ($48.69\%$ vs.\ $55.30\%$) while cutting LLM output tokens by \textbf{$30.0\%$} ($74.2\text{k}$ vs.\ $106.0\text{k}$). Only in 200-cycle SEI calibration does \texttt{max} yield extra value by resolving \texttt{case\_1} and \texttt{case\_3} to exact $0.0000\%$ vs.\ $0.2775\%$.
+
+\begin{table*}[!t]
+\centering
+\caption{Simulation evaluations, interaction turns, token consumption, wall-clock runtime, and zero-eval retry rates across all experimental suites ($n$ completed out of $n$ total).}
+\label{tab:compute}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Experiment Group & $n$ (ok) & Mean Evals & Mean Turns & Input Tok. & Cache Read Tok. & Output Tok. & Mean Time (s) & Retry Rate \\
+\midrule
+Main 200: Paper (flash, med) & 200 & 100.1 & -- & -- & -- & -- & -- & -- \\
+Main 200: Ours (flash, med) & 200 & 73.8 & 90.5 & 299,993 & 8,829,636 & 74,166 & 1,947 & 2.0\% \\
+Main 200: Ours (flash, max) & 200 & 69.3 & 97.3 & 355,732 & 11,073,995 & 105,998 & 1,866 & 2.5\% \\
+Main 200: Ours (gpt-oss-120b, med) & 200 & 31.2 & 35.4 & 99,065 & 1,376,665 & 5,987 & 413 & 22.0\% \\
+\midrule
+SEI 5: Bare (med) & 5 & 30.2 & 30.2 & 66,720 & 925,082 & 22,676 & 1,125 & 0.0\% \\
+SEI 5: Ours (med) & 5 & 26.0 & 55.4 & 188,703 & 2,810,624 & 35,480 & 2,034 & 0.0\% \\
+SEI 5: Ours (max) & 5 & 26.4 & 46.5 & 171,449 & 2,472,704 & 47,759 & 1,465 & 0.0\% \\
+\midrule
+Real-World 9: Bare (med) & 9 & 99.9 & 58.6 & 203,999 & 4,184,860 & 78,827 & 1,410 & 0.0\% \\
+Real-World 9: Ours (med) & 9 & 73.8 & 114.9 & 380,263 & 11,562,183 & 89,590 & 2,197 & 22.2\% \\
+Real-World 9: Ours (max) & 9 & 86.1 & 108.1 & 405,091 & 11,836,512 & 134,541 & 2,665 & 0.0\% \\
+\midrule
+ORegan 20: Full (med) & 20 & 86.0 & 109.5 & 362,298 & 10,941,069 & 89,592 & 3,368 & 15.0\% \\
+ORegan 20: w/o Safety Gate & 20 & 90.0 & 99.2 & 377,381 & 8,323,942 & 86,067 & 3,081 & 10.0\% \\
+ORegan 20: w/o Trust-Region & 20 & 91.0 & 97.0 & 292,369 & 7,812,787 & 86,218 & 1,975 & 5.0\% \\
+ORegan 20: Bare (med) & 20 & 99.7 & 58.0 & 218,739 & 3,557,914 & 65,499 & 2,876 & 0.0\% \\
+ORegan 20: w/o Jacobian/FIM & 20 & 70.5 & 82.8 & 300,895 & 6,195,085 & 70,046 & 1,716 & 35.0\% \\
+Chen 20: Bare (med) & 20 & 99.8 & 43.0 & 177,532 & 2,264,486 & 48,883 & 1,154 & 0.0\% \\
+Chen 20: Full (med) & 20 & 77.8 & 102.7 & 358,572 & 9,129,715 & 91,482 & 3,042 & 5.0\% \\
+NMC811 40: Bare (med) & 40 & 99.7 & 50.5 & 198,135 & 2,911,200 & 57,191 & 2,015 & 0.0\% \\
+NMC811 40: Full (med) & 40 & 82.0 & 106.1 & 360,435 & 10,035,392 & 90,537 & 3,205 & 10.0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_efficiency_and_effort.pdf}
+\caption{Simulation budget efficiency and reasoning-effort sensitivity. (a) Accuracy--budget Pareto frontier (mean PyBaMM evaluations vs.\ mean total MAPE on log scale): \textbf{Ours (\texttt{flash, med})} uses $26.2\%$ fewer evaluations than \texttt{Paper (flash, med)} ($73.8$ vs.\ $100.1$) while cutting error $13.1\times$, and \textbf{Ours (\texttt{oss-120b})} improves accuracy with only $31.2$ mean evaluations. (b) Effort sensitivity across suites: \texttt{effort=medium} ($1.980\%$ mean MAPE) matches \texttt{effort=max} ($2.195\%$, two-sided Wilcoxon $p=0.5613$) on the 200-case benchmark and outperforms on Real-World~9 ($48.69\%$ vs.\ $55.30\%$) while cutting output tokens by $30.0\%$ ($74.2\text{k}$ vs.\ $106.0\text{k}$).}
+\label{fig:efficiency}
+\end{figure*}
+
+\subsection{Limitations and Future Directions}
+
+Four limitations suggest clear avenues for future work:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+\item \emph{Adaptive Low-Dimensional Gating:} As shown in Table~\ref{tab:scaling}, running a fixed 9D warm-up and trust-region schedule on pure 1D problems incurs unnecessary overhead relative to scalar root-finding (\texttt{Bare} $0.060\%$ vs.\ \texttt{Full} $1.385\%$). Integrating a preliminary 1D identifiability screen that delegates single-dominant-coordinate shifts to fast safeguarded Brent/secant steps would combine the best of both regimes.
+\item \emph{Thermal and Non-Equilibrium Real-Cell Physics:} Remaining errors on commercial NASA 18650 cells arise largely from CV-switching timing offsets and unmodeled temperature or contact-resistance effects in isothermal DFN priors. Coupling thermal energy balances, hysteresis, and online resistance states into $\Phi(Y)$ should further narrow real-world discrepancy.
+\item \emph{Finite-Budget Surrogate Geometry vs.\ Asymptotic Poisedness:} Theorem~2 requires poised local geometry maintenance as $\Delta_t \to 0$, whereas our $B=100$ solver reuses historical ledger samples with $\Delta_{\min}=0.04$ to preserve sample budget. Hybridizing opportunistic geometry-improving points only during \texttt{LOCAL\_REFINEMENT} stagnation would tighten the link between theory and finite-budget execution.
+\item \emph{Tool-Calling Discipline in Open-Weight Models:} While \texttt{gpt-oss-120b} transfers effectively on completed runs (beating published OSS on $8/10$ cells), its $22\%$ premature conversational exits and short evaluation trajectories ($31.2$ evals) indicate that domain-specific post-training on simulator-in-the-loop trajectories could substantially unlock smaller open-weight scientific agents.
+\end{enumerate}
+
+\section{Conclusions}
+
+We presented a physics-constrained, sensitivity-guided hybrid reasoning and trust-region calibration framework for electrochemical battery digital twins. By embedding LLM causal attribution inside a deterministic mathematical architecture---log-ratio physical box projection with strict no-harm incumbent tracking, a 9D/22D electrochemical feature map driving weighted ridge Jacobians and empirical FIM diagnostics, subspace Levenberg--Marquardt and log-MAPE trust-region refinement with crash bisection, and \emph{in-silico} Fisher D-optimal protocol selection---the framework transforms autonomous battery calibration from fragile, ungrounded prompt search into a formally safeguarded, convergent scientific workflow. Across 200 five-chemistry synthetic cells, 200-cycle SEI degradation tasks, nine real commercial batteries, full-population ablations, and 20 active diagnostic protocol experiments, the proposed solver cuts main benchmark MAPE 13.1-fold in full-sample mean ($1.980\%$ vs.\ $25.930\%$, $p=5.24\times 10^{-27}$), $6.1$-fold in 10\%-trimmed mean ($1.040\%$ vs.\ $6.379\%$), and $4.9$-fold in median ($0.530\%$ vs.\ $2.581\%$), eliminates catastrophic and no-harm failures, reduces simulator evaluations by $26.2\%$, outperforms coding agents across the complete $40$-case 9D NMC811 population ($26/40$ wins, $p_{\text{two}}=0.0044$; $6.160\%$ vs.\ $15.911\%$ on stiff \texttt{ORegan2022}, $p_{\text{two}}=0.0032$), and halves unseen extrapolation errors via D-optimal experimental design ($22.34\%$ vs.\ $45.16\%$ single, $p_{\text{two}}=0.0152$; vs.\ $52.30\%$ random, $p_{\text{two}}=0.0333$). Together, the formal guarantees and empirically mapped regime boundary establish principled design foundations for trustworthy agentic digital-twin calibration in energy storage.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Yuan Wang:} Conceptualization, Methodology, Software, Formal analysis, Validation, Investigation, Visualization, Writing -- original draft.
+\textbf{Naiming Xie:} Conceptualization, Supervision, Resources, Funding acquisition, Writing -- review \& editing.
+\textbf{Mingshan Li:} Methodology, Formal analysis, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and code availability}
+The synthetic benchmark tasks follow the open-source PyBaMM parameter sets and \emph{Battery-Sim-Agent} protocol specification \cite{chen2026batterysimagent}. Public commercial battery datasets are available from CALCE \cite{he2011prognostics,xing2013ensemble}, NASA Ames PCoE \cite{saha2007battery}, and the University of Oxford Bodleian Repository \cite{howey2017oxford}. Source code, physically isolated plugin definitions, compiled evaluation ledgers, and reproduction scripts will be released upon publication.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
