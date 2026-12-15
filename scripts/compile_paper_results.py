@@ -34,10 +34,29 @@ DIR_MAP = {
     'oregan_rest18_no_tr': 'oregan_rest18_no_tr_medium_100e',
     'oregan_rest18_no_jac': 'oregan_rest18_no_jacobian_medium_100e',
     'oregan_rest18_no_nh': 'oregan_rest18_no_noharm_medium_100e',
+    'bbo_cmaes_200': 'bbo_cmaes_full200_100e',
+    'bbo_de_200': 'bbo_de_full200_100e',
+    'bbo_gpbo_200': 'bbo_gpbo_full200_100e',
+    'bbo_trf_200': 'bbo_trf_full200_100e',
+    'bbo_cmaes_rw': 'bbo_cmaes_real9_100e',
+    'bbo_de_rw': 'bbo_de_real9_100e',
+    'bbo_gpbo_rw': 'bbo_gpbo_real9_100e',
+    'bbo_trf_rw': 'bbo_trf_real9_100e',
+    'bbo_cmaes_sei': 'bbo_cmaes_sei5_60e',
+    'bbo_de_sei': 'bbo_de_sei5_60e',
+    'bbo_gpbo_sei': 'bbo_gpbo_sei5_60e',
+    'bbo_trf_sei': 'bbo_trf_sei5_60e',
 }
 
 PUBLISHED_TABLE2 = {
     'o3': {'regular_mape': 10.96, 'extreme_mape': 35.63, 'overall_mape': 23.29, 'overall_rmse': 1.069},
+    'bo': {
+        'regular': {'Chen2020': 211.97, 'ORegan2022': 81.73, 'Ecker2015': 27.37, 'Prada2013': 56.31, 'Marquis2019': 13.54},
+        'extreme': {'Chen2020': 159.41, 'ORegan2022': 84.55, 'Ecker2015': 137.31, 'Prada2013': 17.05, 'Marquis2019': 8.42},
+        'regular_mape': 78.18,
+        'extreme_mape': 81.35,
+        'overall_mape': 79.77,
+    },
     'oss': {
         'regular': {'Chen2020': 38.05, 'ORegan2022': 46.34, 'Ecker2015': 7.63, 'Prada2013': 23.74, 'Marquis2019': 9.55},
         'extreme': {'Chen2020': 23.66, 'ORegan2022': 50.88, 'Ecker2015': 45.47, 'Prada2013': 23.96, 'Marquis2019': 19.50},
@@ -261,7 +280,12 @@ def main():
                 'ours_flash_med': summarize_group(runs['ours_med_200'], ckeys),
                 'ours_flash_max': summarize_group(runs['ours_max_200'], ckeys),
                 'ours_oss_med': summarize_group(runs['oss_200'], ckeys),
+                'bbo_cmaes': summarize_group(runs['bbo_cmaes_200'], ckeys),
+                'bbo_de': summarize_group(runs['bbo_de_200'], ckeys),
+                'bbo_gpbo': summarize_group(runs['bbo_gpbo_200'], ckeys),
+                'bbo_trf': summarize_group(runs['bbo_trf_200'], ckeys),
                 'paper_published_oss_mape': PUBLISHED_TABLE2['oss'][mode_label.lower()][chem],
+                'paper_published_bo_mape': PUBLISHED_TABLE2['bo'][mode_label.lower()][chem],
             }
 
     table1 = {
@@ -270,18 +294,30 @@ def main():
             'ours_flash_med': summarize_group(runs['ours_med_200'], all200_keys),
             'ours_flash_max': summarize_group(runs['ours_max_200'], all200_keys),
             'ours_oss_med': summarize_group(runs['oss_200'], all200_keys),
+            'bbo_cmaes': summarize_group(runs['bbo_cmaes_200'], all200_keys),
+            'bbo_de': summarize_group(runs['bbo_de_200'], all200_keys),
+            'bbo_gpbo': summarize_group(runs['bbo_gpbo_200'], all200_keys),
+            'bbo_trf': summarize_group(runs['bbo_trf_200'], all200_keys),
         },
         'regular_100': {
             'paper_flash_med': summarize_group(runs['paper_200'], reg100_keys),
             'ours_flash_med': summarize_group(runs['ours_med_200'], reg100_keys),
             'ours_flash_max': summarize_group(runs['ours_max_200'], reg100_keys),
             'ours_oss_med': summarize_group(runs['oss_200'], reg100_keys),
+            'bbo_cmaes': summarize_group(runs['bbo_cmaes_200'], reg100_keys),
+            'bbo_de': summarize_group(runs['bbo_de_200'], reg100_keys),
+            'bbo_gpbo': summarize_group(runs['bbo_gpbo_200'], reg100_keys),
+            'bbo_trf': summarize_group(runs['bbo_trf_200'], reg100_keys),
         },
         'extreme_100': {
             'paper_flash_med': summarize_group(runs['paper_200'], ext100_keys),
             'ours_flash_med': summarize_group(runs['ours_med_200'], ext100_keys),
             'ours_flash_max': summarize_group(runs['ours_max_200'], ext100_keys),
             'ours_oss_med': summarize_group(runs['oss_200'], ext100_keys),
+            'bbo_cmaes': summarize_group(runs['bbo_cmaes_200'], ext100_keys),
+            'bbo_de': summarize_group(runs['bbo_de_200'], ext100_keys),
+            'bbo_gpbo': summarize_group(runs['bbo_gpbo_200'], ext100_keys),
+            'bbo_trf': summarize_group(runs['bbo_trf_200'], ext100_keys),
         },
         'published_ref': PUBLISHED_TABLE2,
         'cells': t1_cells,
@@ -292,6 +328,14 @@ def main():
             'ours_med_vs_ours_max_overall200': paired_test_runs(runs['ours_med_200'], runs['ours_max_200'], all200_keys),
             'ours_oss_vs_paper_flash_overall200': paired_test_runs(runs['oss_200'], runs['paper_200'], all200_keys),
             'ours_med_vs_paper_non_catastrophic': paired_test_runs(runs['ours_med_200'], runs['paper_200'], non_cat_keys),
+            'ours_med_vs_bbo_cmaes_overall200': paired_test_runs(runs['ours_med_200'], runs['bbo_cmaes_200'], all200_keys),
+            'ours_med_vs_bbo_de_overall200': paired_test_runs(runs['ours_med_200'], runs['bbo_de_200'], all200_keys),
+            'ours_med_vs_bbo_gpbo_overall200': paired_test_runs(runs['ours_med_200'], runs['bbo_gpbo_200'], all200_keys),
+            'ours_med_vs_bbo_trf_overall200': paired_test_runs(runs['ours_med_200'], runs['bbo_trf_200'], all200_keys),
+            'bbo_cmaes_vs_paper_overall200': paired_test_runs(runs['bbo_cmaes_200'], runs['paper_200'], all200_keys),
+            'bbo_de_vs_paper_overall200': paired_test_runs(runs['bbo_de_200'], runs['paper_200'], all200_keys),
+            'bbo_gpbo_vs_paper_overall200': paired_test_runs(runs['bbo_gpbo_200'], runs['paper_200'], all200_keys),
+            'bbo_trf_vs_paper_overall200': paired_test_runs(runs['bbo_trf_200'], runs['paper_200'], all200_keys),
         },
         'non_catastrophic_lt50': {
             'n': len(non_cat_keys),
@@ -305,6 +349,10 @@ def main():
         t2_cases[k] = {
             'baseline_mape': runs['sei_med'][k]['baseline_mape'],
             'bare_med': runs['sei_bare'][k],
+            'bbo_cmaes': runs['bbo_cmaes_sei'].get(k),
+            'bbo_de': runs['bbo_de_sei'].get(k),
+            'bbo_gpbo': runs['bbo_gpbo_sei'].get(k),
+            'bbo_trf': runs['bbo_trf_sei'].get(k),
             'ours_med': runs['sei_med'][k],
             'ours_max': runs['sei_max'][k],
         }
@@ -312,6 +360,10 @@ def main():
         'cases': t2_cases,
         'summary': {
             'bare_med': summarize_group(runs['sei_bare'], sei5_keys),
+            'bbo_cmaes': summarize_group(runs['bbo_cmaes_sei'], sei5_keys),
+            'bbo_de': summarize_group(runs['bbo_de_sei'], sei5_keys),
+            'bbo_gpbo': summarize_group(runs['bbo_gpbo_sei'], sei5_keys),
+            'bbo_trf': summarize_group(runs['bbo_trf_sei'], sei5_keys),
             'ours_med': summarize_group(runs['sei_med'], sei5_keys),
             'ours_max': summarize_group(runs['sei_max'], sei5_keys),
             'published_oss_mape': PUBLISHED_TABLE2['sei']['oss_mape'],
@@ -319,6 +371,10 @@ def main():
         },
         'wilcoxon': {
             'ours_med_vs_bare': paired_test_runs(runs['sei_med'], runs['sei_bare'], sei5_keys),
+            'ours_med_vs_bbo_cmaes': paired_test_runs(runs['sei_med'], runs['bbo_cmaes_sei'], sei5_keys),
+            'ours_med_vs_bbo_de': paired_test_runs(runs['sei_med'], runs['bbo_de_sei'], sei5_keys),
+            'ours_med_vs_bbo_gpbo': paired_test_runs(runs['sei_med'], runs['bbo_gpbo_sei'], sei5_keys),
+            'ours_med_vs_bbo_trf': paired_test_runs(runs['sei_med'], runs['bbo_trf_sei'], sei5_keys),
         },
     }
 
@@ -328,6 +384,10 @@ def main():
             'baseline_mape': runs['rw_med'][k]['baseline_mape'],
             'param_name': runs['rw_med'][k]['param_name'],
             'bare_med': runs['rw_bare'][k],
+            'bbo_cmaes': runs['bbo_cmaes_rw'].get(k),
+            'bbo_de': runs['bbo_de_rw'].get(k),
+            'bbo_gpbo': runs['bbo_gpbo_rw'].get(k),
+            'bbo_trf': runs['bbo_trf_rw'].get(k),
             'ours_med': runs['rw_med'][k],
             'ours_max': runs['rw_max'][k],
         }
@@ -341,6 +401,10 @@ def main():
     for gname, gkeys in rw_groups.items():
         t3_summary[gname] = {
             'bare_med': summarize_group(runs['rw_bare'], gkeys),
+            'bbo_cmaes': summarize_group(runs['bbo_cmaes_rw'], gkeys),
+            'bbo_de': summarize_group(runs['bbo_de_rw'], gkeys),
+            'bbo_gpbo': summarize_group(runs['bbo_gpbo_rw'], gkeys),
+            'bbo_trf': summarize_group(runs['bbo_trf_rw'], gkeys),
             'ours_med': summarize_group(runs['rw_med'], gkeys),
             'ours_max': summarize_group(runs['rw_max'], gkeys),
         }
@@ -350,6 +414,10 @@ def main():
         'wilcoxon': {
             'ours_med_vs_bare_all9': paired_test_runs(runs['rw_med'], runs['rw_bare'], rw9_keys),
             'ours_max_vs_bare_all9': paired_test_runs(runs['rw_max'], runs['rw_bare'], rw9_keys),
+            'ours_med_vs_bbo_cmaes_all9': paired_test_runs(runs['rw_med'], runs['bbo_cmaes_rw'], rw9_keys),
+            'ours_med_vs_bbo_de_all9': paired_test_runs(runs['rw_med'], runs['bbo_de_rw'], rw9_keys),
+            'ours_med_vs_bbo_gpbo_all9': paired_test_runs(runs['rw_med'], runs['bbo_gpbo_rw'], rw9_keys),
+            'ours_med_vs_bbo_trf_all9': paired_test_runs(runs['rw_med'], runs['bbo_trf_rw'], rw9_keys),
         },
     }
 
@@ -599,36 +667,52 @@ def main():
     md.append('')
     md.append('## Table 1: 200-Case First-Cycle Calibration Benchmark')
     md.append('')
-    md.append('| Group | Model & Effort | Mean MAPE (%) | Median MAPE (%) | Mean RMSE | >50% / >100% | No-Harm Viol. | Mean Evals | Win Rate vs Paper (flash) |')
-    md.append('|---|---|---:|---:|---:|---:|---:|---:|---:|')
+    md.append('| Group | Model & Effort | Mean MAPE (%) | 10%-Trim | Median MAPE (%) | P95 | Mean RMSE | >50% / >100% | No-Harm | Mean Evals | Ours Win Rate (p) |')
+    md.append('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+    t1_methods = [
+        ('Paper (flash, med)', 'paper_flash_med'),
+        ('SciPy TRF (0-Tok)', 'bbo_trf'),
+        ('DE (0-Tok)', 'bbo_de'),
+        ('CMA-ES (0-Tok)', 'bbo_cmaes'),
+        ('GP-BO (0-Tok)', 'bbo_gpbo'),
+        ('Ours (gpt-oss-120b, med)', 'ours_oss_med'),
+        ('Ours (flash, med)', 'ours_flash_med'),
+        ('Ours (flash, max)', 'ours_flash_max'),
+    ]
     for split_lbl, skey in [('Overall (200)', 'overall_200'), ('Regular (100)', 'regular_100'), ('Extreme (100)', 'extreme_100')]:
-        for mlabel, mkey in [('Paper (flash, med)', 'paper_flash_med'), ('Ours (flash, med)', 'ours_flash_med'), ('Ours (flash, max)', 'ours_flash_max'), ('Ours (gpt-oss-120b, med)', 'ours_oss_med')]:
+        for mlabel, mkey in t1_methods:
             st = table1[skey][mkey]
             wr = '-'
-            if skey == 'overall_200' and mkey == 'ours_flash_med':
+            if skey == 'overall_200' and mkey in ('bbo_trf', 'bbo_de', 'bbo_cmaes', 'bbo_gpbo'):
+                w = table1['wilcoxon'][f'ours_med_vs_{mkey}_overall200']
+                wr = f"{w['wins_a']}/{w['n']} (p1={fmt_p(w['p_less'])})"
+            elif skey == 'overall_200' and mkey == 'ours_flash_med':
                 w = table1['wilcoxon']['ours_med_vs_paper_overall200']
-                wr = f"{w['wins_a']}/{w['n']} (p={fmt_p(w['p_less'])})"
+                wr = f"{w['wins_a']}/{w['n']} vs Paper (p1={fmt_p(w['p_less'])})"
             elif skey == 'regular_100' and mkey == 'ours_flash_med':
                 w = table1['wilcoxon']['ours_med_vs_paper_regular100']
-                wr = f"{w['wins_a']}/{w['n']} (p={fmt_p(w['p_less'])})"
+                wr = f"{w['wins_a']}/{w['n']} vs Paper (p1={fmt_p(w['p_less'])})"
             elif skey == 'extreme_100' and mkey == 'ours_flash_med':
                 w = table1['wilcoxon']['ours_med_vs_paper_extreme100']
-                wr = f"{w['wins_a']}/{w['n']} (p={fmt_p(w['p_less'])})"
+                wr = f"{w['wins_a']}/{w['n']} vs Paper (p1={fmt_p(w['p_less'])})"
             elif skey == 'overall_200' and mkey == 'ours_oss_med':
                 w = table1['wilcoxon']['ours_oss_vs_paper_flash_overall200']
-                wr = f"{w['wins_a']}/{w['n']} (p={fmt_p(w['p_two_sided'])})"
-            md.append(f"| {split_lbl} | {mlabel} | {st['mean_mape']:.3f} | {st['median_mape']:.3f} | {st['mean_rmse']:.3f} | {st['gt_50_pct']} / {st['gt_100_pct']} | {st['no_harm_violations']} | {st['mean_evals']:.1f} | {wr} |")
+                wr = f"{w['wins_a']}/{w['n']} vs Paper (p2={fmt_p(w['p_two_sided'])})"
+            md.append(f"| {split_lbl} | {mlabel} | {st['mean_mape']:.3f} | {st['trim10_mape']:.3f} | {st['median_mape']:.3f} | {st['p95_mape']:.2f} | {st['mean_rmse']:.3f} | {st['gt_50_pct']} / {st['gt_100_pct']} | {st['no_harm_violations']} | {st['mean_evals']:.1f} | {wr} |")
 
     md.append('')
     md.append('### Table 1b: 10 Chemistry × Mode Cells (Mean MAPE % / Median % / RMSE)')
     md.append('')
-    md.append('| Mode | Chemistry | Paper OSS (Pub.) | Ours OSS (med) | Paper (flash, med) | Ours (flash, med) | Ours (flash, max) |')
-    md.append('|---|---|---:|---:|---:|---:|---:|')
+    md.append('| Mode | Chemistry | Paper BO (Pub.) | GP-BO (0-Tok) | CMA-ES (0-Tok) | Paper OSS (Pub.) | Ours OSS (med) | Paper (flash, med) | Ours (flash, med) | Ours (flash, max) |')
+    md.append('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     for mode_lbl in ('Regular', 'Extreme'):
         for chem in chems:
             c = t1_cells[mode_lbl][chem]
             md.append(
-                f"| {mode_lbl} | {chem} | {c['paper_published_oss_mape']:.2f} | "
+                f"| {mode_lbl} | {chem} | {c['paper_published_bo_mape']:.2f} | "
+                f"{c['bbo_gpbo']['mean_mape']:.2f} ({c['bbo_gpbo']['median_mape']:.2f}) | "
+                f"{c['bbo_cmaes']['mean_mape']:.2f} ({c['bbo_cmaes']['median_mape']:.2f}) | "
+                f"{c['paper_published_oss_mape']:.2f} | "
                 f"{c['ours_oss_med']['mean_mape']:.2f} ({c['ours_oss_med']['median_mape']:.2f}) | "
                 f"{c['paper_flash_med']['mean_mape']:.2f} | "
                 f"{c['ours_flash_med']['mean_mape']:.3f} ({c['ours_flash_med']['median_mape']:.3f}, {c['ours_flash_med']['mean_rmse']:.3f}) | "
@@ -638,27 +722,27 @@ def main():
     md.append('')
     md.append('## Table 2: 200-Cycle SEI Degradation Benchmark (5 Cases)')
     md.append('')
-    md.append('| Case | Baseline | Bare (med) | Ours (med) | Ours (max) |')
-    md.append('|---|---:|---:|---:|---:|')
+    md.append('| Case | Baseline | CMA-ES | DE | GP-BO | TRF | Bare (med) | Ours (med) | Ours (max) |')
+    md.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     for k in sei5_keys:
         c = t2_cases[k]
-        md.append(f"| {k.split('__')[1]} | {c['baseline_mape']:.2f} | {c['bare_med']['final_mape']:.4f} | {c['ours_med']['final_mape']:.4f} | {c['ours_max']['final_mape']:.4f} |")
-    md.append(f"| **Mean** | - | **{table2['summary']['bare_med']['mean_mape']:.4f}** | **{table2['summary']['ours_med']['mean_mape']:.4f}** | **{table2['summary']['ours_max']['mean_mape']:.4f}** |")
-    md.append(f"| Published Ref (Paper OSS / O3) | - | - | 1.37 / 1.77 | 1.37 / 1.77 |")
+        md.append(f"| {k.split('__')[1]} | {c['baseline_mape']:.2f} | {c['bbo_cmaes']['final_mape']:.4f} | {c['bbo_de']['final_mape']:.4f} | {c['bbo_gpbo']['final_mape']:.4f} | {c['bbo_trf']['final_mape']:.4f} | {c['bare_med']['final_mape']:.4f} | {c['ours_med']['final_mape']:.4f} | {c['ours_max']['final_mape']:.4f} |")
+    md.append(f"| **Mean** | - | {table2['summary']['bbo_cmaes']['mean_mape']:.4f} | {table2['summary']['bbo_de']['mean_mape']:.4f} | {table2['summary']['bbo_gpbo']['mean_mape']:.4f} | {table2['summary']['bbo_trf']['mean_mape']:.4f} | **{table2['summary']['bare_med']['mean_mape']:.4f}** | **{table2['summary']['ours_med']['mean_mape']:.4f}** | **{table2['summary']['ours_max']['mean_mape']:.4f}** |")
+    md.append(f"| Published Ref (Paper OSS / O3) | - | - | - | - | - | - | 1.37 / 1.77 | 1.37 / 1.77 |")
 
     md.append('')
     md.append('## Table 3: Real-World Commercial Batteries (9 Cells: CALCE / NASA / Oxford)')
     md.append('')
-    md.append('| Cell / Group | Baseline | Bare (med) MAPE (evals) | Ours (med) MAPE (Q/I/V, evals) | Ours (max) MAPE |')
-    md.append('|---|---:|---:|---:|---:|')
+    md.append('| Cell / Group | Baseline | CMA-ES | DE | GP-BO | TRF | Bare (med) | Ours (med) MAPE (Q/I/V, evals) | Ours (max) |')
+    md.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     for k in rw9_keys:
         c = t3_cases[k]
         fl = c['ours_med']['loss']
         qiv = f"{fl.get('Q_mape', 0):.1f}/{fl.get('I_mape', 0):.1f}/{fl.get('V_mape', 0):.1f}"
-        md.append(f"| {k.replace('real_world__case_', '')} | {c['baseline_mape']:.1f} | {c['bare_med']['final_mape']:.2f} ({c['bare_med']['eval_count']}) | {c['ours_med']['final_mape']:.2f} ({qiv}, {c['ours_med']['eval_count']}) | {c['ours_max']['final_mape']:.2f} |")
+        md.append(f"| {k.replace('real_world__case_', '')} | {c['baseline_mape']:.1f} | {c['bbo_cmaes']['final_mape']:.2f} | {c['bbo_de']['final_mape']:.2f} | {c['bbo_gpbo']['final_mape']:.2f} | {c['bbo_trf']['final_mape']:.2f} | {c['bare_med']['final_mape']:.2f} | {c['ours_med']['final_mape']:.2f} ({qiv}, {c['ours_med']['eval_count']}) | {c['ours_max']['final_mape']:.2f} |")
     for gname in ('CALCE_3', 'NASA_4', 'Oxford_2', 'ALL_9'):
         g = t3_summary[gname]
-        md.append(f"| **{gname} Mean (Med)** | - | **{g['bare_med']['mean_mape']:.2f} ({g['bare_med']['median_mape']:.2f})** | **{g['ours_med']['mean_mape']:.2f} ({g['ours_med']['median_mape']:.2f})** | **{g['ours_max']['mean_mape']:.2f} ({g['ours_max']['median_mape']:.2f})** |")
+        md.append(f"| **{gname} Mean (Med)** | - | {g['bbo_cmaes']['mean_mape']:.2f} ({g['bbo_cmaes']['median_mape']:.2f}) | {g['bbo_de']['mean_mape']:.2f} ({g['bbo_de']['median_mape']:.2f}) | {g['bbo_gpbo']['mean_mape']:.2f} ({g['bbo_gpbo']['median_mape']:.2f}) | {g['bbo_trf']['mean_mape']:.2f} ({g['bbo_trf']['median_mape']:.2f}) | {g['bare_med']['mean_mape']:.2f} ({g['bare_med']['median_mape']:.2f}) | **{g['ours_med']['mean_mape']:.2f} ({g['ours_med']['median_mape']:.2f})** | **{g['ours_max']['mean_mape']:.2f} ({g['ours_max']['median_mape']:.2f})** |")
     w_rw = table3['wilcoxon']['ours_med_vs_bare_all9']
     md.append(f"\nPaired Wilcoxon (`Ours med` vs `Bare med`, n=9): wins={w_rw['wins_a']}/9, one-sided p={fmt_p(w_rw['p_less'])}, two-sided p={fmt_p(w_rw['p_two_sided'])}.")
 

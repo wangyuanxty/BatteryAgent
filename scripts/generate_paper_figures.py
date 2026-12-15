@@ -172,53 +172,64 @@ def make_fig1():
 def make_fig2(compiled):
     p_map = load_case_mapes('paper_agent_full200_merged')
     m_map = load_case_mapes('skill_v21_medium_full200_100e')
-    x_map = load_case_mapes('skill_v21_full200_100e')
     o_map = load_case_mapes('oss_full200_100e')
+    cma_map = load_case_mapes('bbo_cmaes_full200_100e')
+    de_map = load_case_mapes('bbo_de_full200_100e')
+    gp_map = load_case_mapes('bbo_gpbo_full200_100e')
+    trf_map = load_case_mapes('bbo_trf_full200_100e')
     keys = sorted(m_map.keys())
+    ov = compiled['table1_main_200']['overall_200']
 
-    fig = plt.figure(figsize=(7.6, 5.9))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.05], hspace=0.36, wspace=0.28)
+    fig = plt.figure(figsize=(7.8, 6.0))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.05], hspace=0.38, wspace=0.28)
 
     ax1 = fig.add_subplot(gs[0, 0])
-    labels_a = ['Paper\n(flash, med)', 'Ours\n(oss-120b)', 'Ours\n(flash, max)', 'Ours\n(flash, med)']
-    colors_a = [C_PAPER, C_OSS, C_OURS_MAX, C_OURS_MED]
+    labels_a = ['SciPy\nTRF', 'Paper\n(med)', 'DE\n(0-Tok)', 'GP-BO\n(0-Tok)', 'CMA-ES\n(0-Tok)', 'Ours\n(med)']
+    colors_a = [C_PURE, C_PAPER, C_BARE, '#8B5CF6', C_NH, C_OURS_MED]
     arrays_a = [
+        [max(trf_map[k]['mape'], 1e-3) for k in keys],
         [max(p_map[k]['mape'], 1e-3) for k in keys],
-        [max(o_map[k]['mape'], 1e-3) for k in keys],
-        [max(x_map[k]['mape'], 1e-3) for k in keys],
+        [max(de_map[k]['mape'], 1e-3) for k in keys],
+        [max(gp_map[k]['mape'], 1e-3) for k in keys],
+        [max(cma_map[k]['mape'], 1e-3) for k in keys],
         [max(m_map[k]['mape'], 1e-3) for k in keys],
     ]
     raw_means = [
-        compiled['table1_main_200']['overall_200']['paper_flash_med']['mean_mape'],
-        compiled['table1_main_200']['overall_200']['ours_oss_med']['mean_mape'],
-        compiled['table1_main_200']['overall_200']['ours_flash_max']['mean_mape'],
-        compiled['table1_main_200']['overall_200']['ours_flash_med']['mean_mape'],
+        ov['bbo_trf']['mean_mape'],
+        ov['paper_flash_med']['mean_mape'],
+        ov['bbo_de']['mean_mape'],
+        ov['bbo_gpbo']['mean_mape'],
+        ov['bbo_cmaes']['mean_mape'],
+        ov['ours_flash_med']['mean_mape'],
     ]
     gt50 = [
-        compiled['table1_main_200']['overall_200']['paper_flash_med']['gt_50_pct'],
-        compiled['table1_main_200']['overall_200']['ours_oss_med']['gt_50_pct'],
-        0,
+        ov['bbo_trf']['gt_50_pct'],
+        ov['paper_flash_med']['gt_50_pct'],
+        ov['bbo_de']['gt_50_pct'],
+        ov['bbo_gpbo']['gt_50_pct'],
+        ov['bbo_cmaes']['gt_50_pct'],
         0,
     ]
     rng = np.random.default_rng(7)
-    bp = ax1.boxplot(arrays_a, positions=[1, 2, 3, 4], widths=0.48, patch_artist=True, showfliers=False, medianprops=dict(color=C_DARK, linewidth=1.4), whiskerprops=dict(color=C_GRAY, linewidth=0.9), capprops=dict(color=C_GRAY, linewidth=0.9))
+    pos = [1, 2, 3, 4, 5, 6]
+    bp = ax1.boxplot(arrays_a, positions=pos, widths=0.52, patch_artist=True, showfliers=False, medianprops=dict(color=C_DARK, linewidth=1.3), whiskerprops=dict(color=C_GRAY, linewidth=0.8), capprops=dict(color=C_GRAY, linewidth=0.8))
     for patch, col in zip(bp['boxes'], colors_a):
         patch.set_facecolor(col)
-        patch.set_alpha(0.32)
+        patch.set_alpha(0.30)
         patch.set_edgecolor(col)
-        patch.set_linewidth(1.1)
+        patch.set_linewidth(1.0)
     for idx, (arr, col, mn, n50) in enumerate(zip(arrays_a, colors_a, raw_means, gt50), 1):
         xs = rng.normal(idx, 0.08, size=len(arr))
-        ax1.scatter(xs, arr, s=6, color=col, alpha=0.38, linewidths=0)
-        ax1.scatter([idx], [mn], marker='D', s=28, color=col, edgecolor='white', linewidth=0.6, zorder=6)
-        ax1.text(idx, 820, f'{mn:.2f}%\n(>50%: {n50})', ha='center', va='top', fontsize=6.6, fontweight='bold', color=col)
+        ax1.scatter(xs, arr, s=4.5, color=col, alpha=0.32, linewidths=0)
+        ax1.scatter([idx], [mn], marker='D', s=24, color=col, edgecolor='white', linewidth=0.6, zorder=6)
+        ax1.text(idx, 1700, f'{mn:.1f}%\n({n50})' if mn >= 10 else f'{mn:.2f}%\n({n50})', ha='center', va='top', fontsize=5.6, fontweight='bold', color=col)
     ax1.axhline(50, color='#991B1B', linestyle=':', linewidth=0.9, alpha=0.65)
     ax1.set_yscale('log')
-    ax1.set_ylim(8e-4, 1600)
-    ax1.set_xticks([1, 2, 3, 4])
-    ax1.set_xticklabels(labels_a, fontsize=7.2)
+    ax1.set_ylim(8e-4, 2800)
+    ax1.set_xticks(pos)
+    ax1.set_xticklabels(labels_a, fontsize=6.1)
     ax1.set_ylabel('Total MAPE (%) [log scale]')
-    ax1.set_title('200-Case Error Distribution', pad=8)
+    ax1.set_title('200-Case Error (Mean & >50% Count)', pad=8)
     ax1.grid(axis='y', linestyle='--', alpha=0.25)
     panel_tag(ax1, '(a)', x=-0.18, y=1.06)
 
@@ -246,32 +257,32 @@ def make_fig2(compiled):
 
     ax3 = fig.add_subplot(gs[1, :])
     chems = ['Chen2020', 'ORegan2022', 'Ecker2015', 'Prada2013', 'Marquis2019']
-    cell_labels, paper_fl, paper_oss, ours_oss, ours_med = [], [], [], [], []
+    cell_labels, paper_fl, cma_vals, ours_oss, ours_med = [], [], [], [], []
     for mode in ('Regular', 'Extreme'):
         for chem in chems:
             c = compiled['table1_main_200']['cells'][mode][chem]
             short_c = chem[:5] if chem != 'ORegan2022' else 'OReg'
             cell_labels.append(f'{mode[:3]}\n{short_c}')
             paper_fl.append(c['paper_flash_med']['mean_mape'])
-            paper_oss.append(c['paper_published_oss_mape'])
+            cma_vals.append(c['bbo_cmaes']['mean_mape'])
             ours_oss.append(c['ours_oss_med']['mean_mape'])
             ours_med.append(c['ours_flash_med']['mean_mape'])
     x = np.arange(len(cell_labels))
     w = 0.20
     ax3.bar(x - 1.5 * w, paper_fl, w, color=C_PAPER, label='Paper (flash, med)', edgecolor='white', linewidth=0.4)
-    ax3.bar(x - 0.5 * w, paper_oss, w, color='#9CA3AF', label='Paper Table 2 (GPT-OSS)', edgecolor='white', linewidth=0.4)
+    ax3.bar(x - 0.5 * w, cma_vals, w, color=C_NH, label='CMA-ES (0-Tok)', edgecolor='white', linewidth=0.4)
     ax3.bar(x + 0.5 * w, ours_oss, w, color=C_OSS, label='Ours (gpt-oss-120b, med)', edgecolor='white', linewidth=0.4)
     bars_m = ax3.bar(x + 1.5 * w, ours_med, w, color=C_OURS_MED, label='Ours (flash, med)', edgecolor='white', linewidth=0.4)
     for b, val in zip(bars_m, ours_med):
         ax3.text(b.get_x() + b.get_width() / 2, val * 1.15, f'{val:.2f}' if val < 10 else f'{val:.1f}', ha='center', va='bottom', fontsize=6.0, fontweight='bold', color=C_OURS_MED, rotation=90)
     ax3.axvline(4.5, color=C_GRAY, linestyle='--', linewidth=0.9, alpha=0.7)
     ax3.set_yscale('log')
-    ax3.set_ylim(0.15, 230)
+    ax3.set_ylim(0.15, 290)
     ax3.set_xticks(x)
     ax3.set_xticklabels(cell_labels, fontsize=7.2)
     ax3.set_ylabel('Mean MAPE (%) [log scale]')
     ax3.set_title('Breakdown Across All 10 Chemistry × Mode Subsets (n = 20 per cell)', pad=8)
-    ax3.legend(loc='upper right', ncol=4, frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.8)
+    ax3.legend(loc='upper right', ncol=4, frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.6)
     ax3.grid(axis='y', linestyle='--', alpha=0.25)
     panel_tag(ax3, '(c)', x=-0.08, y=1.06)
 
@@ -610,31 +621,30 @@ def make_fig5(compiled):
 
 def make_fig6(compiled):
     t1 = compiled['table1_main_200']['overall_200']
-    t4 = compiled['table4_ablation_20']['ALL_20']
     t6 = compiled['table6_compute_and_tokens']
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.8, 3.5), gridspec_kw={'wspace': 0.34})
 
     pts = [
-        ('Paper (flash, med)\n[n=200]', t1['paper_flash_med']['mean_evals'], t1['paper_flash_med']['mean_mape'], C_PAPER, 'X', 60, (-48, -22), False),
-        ('Pure Numerical\n[n=20]', t4['Pure Numerical']['mean_evals'], t4['Pure Numerical']['mean_mape'], C_PURE, 's', 45, (-55, 8), False),
-        ('Ours (oss-120b)\n[n=200]', t1['ours_oss_med']['mean_evals'], t1['ours_oss_med']['mean_mape'], C_OSS, '^', 55, (8, -6), False),
-        ('w/o TR [n=20]', t4['w/o Trust-Region']['mean_evals'], t4['w/o Trust-Region']['mean_mape'], '#60A5FA', 'v', 45, (14, 6), True),
-        ('w/o Jac [n=20]', t4['w/o Jacobian/FIM']['mean_evals'], t4['w/o Jacobian/FIM']['mean_mape'], '#38BDF8', '<', 45, (-72, -10), True),
-        ('w/o Safe [n=20]', t4['w/o Safety Gate']['mean_evals'], t4['w/o Safety Gate']['mean_mape'], C_NH, '>', 45, (14, -10), True),
-        ('Ours (flash, max)\n[n=200]', t1['ours_flash_max']['mean_evals'], t1['ours_flash_max']['mean_mape'], C_OURS_MAX, 'o', 55, (-68, 18), True),
-        ('Ours (flash, med)\n[n=200]', t1['ours_flash_med']['mean_evals'], t1['ours_flash_med']['mean_mape'], C_OURS_MED, '*', 115, (-2, 28), True),
+        ('SciPy TRF (0-Tok)\n[67.0%, 78.1 ev]', t1['bbo_trf']['mean_evals'], t1['bbo_trf']['mean_mape'], C_PURE, 's', 48, (-64, -2), True),
+        ('Paper (flash, med)\n[25.9%, 100.1 ev]', t1['paper_flash_med']['mean_evals'], t1['paper_flash_med']['mean_mape'], C_PAPER, 'X', 62, (-76, 12), True),
+        ('DE (0-Tok)\n[14.9%, 100.0 ev]', t1['bbo_de']['mean_evals'], t1['bbo_de']['mean_mape'], C_BARE, 'd', 52, (-80, 12), True),
+        ('CMA-ES (0-Tok)\n[12.5%, 100.0 ev]', t1['bbo_cmaes']['mean_evals'], t1['bbo_cmaes']['mean_mape'], C_NH, 'v', 52, (-80, -6), True),
+        ('GP-BO (0-Tok)\n[12.3%, 100.0 ev]', t1['bbo_gpbo']['mean_evals'], t1['bbo_gpbo']['mean_mape'], '#8B5CF6', '^', 52, (-80, -24), True),
+        ('Ours (oss-120b)\n[17.5%, 31.2 ev]', t1['ours_oss_med']['mean_evals'], t1['ours_oss_med']['mean_mape'], C_OSS, '^', 58, (8, -8), False),
+        ('Ours (flash, max)\n[2.20%, 69.3 ev]', t1['ours_flash_max']['mean_evals'], t1['ours_flash_max']['mean_mape'], C_OURS_MAX, 'o', 58, (-64, 24), True),
+        ('Ours (flash, med)\n[1.98%, 73.8 ev]', t1['ours_flash_med']['mean_evals'], t1['ours_flash_med']['mean_mape'], C_OURS_MED, '*', 125, (14, 10), True),
     ]
     for lbl, ev, mp, col, mk, sz, (dx, dy), use_arr in pts:
         ax1.scatter([ev], [mp], color=col, marker=mk, s=sz, edgecolor='white', linewidth=0.6, zorder=5)
         ap = dict(arrowstyle='-', lw=0.6, color=col, alpha=0.8) if use_arr else None
-        ax1.annotate(lbl, (ev, mp), xytext=(dx, dy), textcoords='offset points', fontsize=6.2, fontweight='bold' if 'Ours (flash' in lbl else 'normal', color=col if 'Ours (flash' in lbl else C_DARK, arrowprops=ap)
-    ax1.axvspan(60, 77, ymin=0.0, ymax=0.32, color='#EBF5FF', alpha=0.55, zorder=0)
+        ax1.annotate(lbl, (ev, mp), xytext=(dx, dy), textcoords='offset points', fontsize=5.8, fontweight='bold' if 'Ours (flash' in lbl else 'normal', color=col if 'Ours (flash' in lbl else C_DARK, arrowprops=ap)
+    ax1.axvspan(60, 77, ymin=0.0, ymax=0.28, color='#EBF5FF', alpha=0.55, zorder=0)
     ax1.set_yscale('log')
     ax1.set_xlim(22, 112)
-    ax1.set_ylim(0.7, 75)
+    ax1.set_ylim(1.1, 130)
     ax1.set_xlabel('Mean PyBaMM Evaluations (Budget Cap = 100)')
     ax1.set_ylabel('Mean Total MAPE (%) [log scale]')
-    ax1.set_title('Accuracy–Budget Pareto', pad=10)
+    ax1.set_title('200-Case Accuracy–Budget Pareto', pad=10)
     ax1.grid(True, linestyle='--', alpha=0.25)
     panel_tag(ax1, '(a)', x=-0.16, y=1.08)
 
