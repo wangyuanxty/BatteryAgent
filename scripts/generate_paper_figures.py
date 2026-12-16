@@ -1,5 +1,7 @@
+import glob
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -250,7 +252,7 @@ def make_fig2(compiled):
     ax2.set_xlabel('Paper Agent (flash, med) MAPE (%)')
     ax2.set_ylabel('Ours (flash, med) MAPE (%)')
     ax2.set_title('Paired Case-by-Case Comparison', pad=8)
-    ax2.text(0.96, 0.14, 'Ours wins: 175/200 (87.5%)\nWilcoxon p = 5.24e-27', transform=ax2.transAxes, ha='right', va='bottom', fontsize=7.0, fontweight='bold', color=C_OURS_MED, bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=C_OURS_MED, alpha=0.9, lw=0.8))
+    ax2.text(0.97, 0.065, 'Ours wins: 175/200 (87.5%)\nWilcoxon p = 5.24e-27', transform=ax2.transAxes, ha='right', va='bottom', fontsize=5.5, fontweight='bold', color=C_OURS_MED, bbox=dict(boxstyle='round,pad=0.20', facecolor='white', edgecolor=C_OURS_MED, alpha=0.94, lw=0.7), zorder=7)
     ax2.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.8)
     ax2.grid(True, which='major', linestyle='--', alpha=0.25)
     panel_tag(ax2, '(b)', x=-0.18, y=1.06)
@@ -349,13 +351,14 @@ def make_fig3(compiled):
     ax2.plot(x2, full_vals, '-s', color=C_OURS_MED, linewidth=1.8, markersize=5.5, label='Full Ours (med, B=100)')
     ratios = ['', '2.8x', '1.6x', '2.3x*', '2.6x*', '2.1x']
     for xi, bv, fv, rt in zip(x2, bare_vals, full_vals, ratios):
-        ax2.text(xi, bv * (1.38 if bv >= fv else 0.58), f'{bv:.2f}%' if bv < 10 else f'{bv:.1f}%', ha='center', va='bottom' if bv >= fv else 'top', fontsize=5.8, color='#B45309', fontweight='bold')
-        ax2.text(xi, fv * (0.58 if bv >= fv else 1.38), f'{fv:.2f}%' if fv < 10 else f'{fv:.1f}%', ha='center', va='top' if bv >= fv else 'bottom', fontsize=5.8, color=C_OURS_MED, fontweight='bold')
+        ax2.text(xi, bv * (1.45 if bv >= fv else 0.54), f'{bv:.2f}%' if bv < 10 else f'{bv:.1f}%', ha='center', va='bottom' if bv >= fv else 'top', fontsize=5.8, color='#B45309', fontweight='bold')
+        ax2.text(xi, fv * (0.54 if bv >= fv else 1.45), f'{fv:.2f}%' if fv < 10 else f'{fv:.1f}%', ha='center', va='top' if bv >= fv else 'bottom', fontsize=5.8, color=C_OURS_MED, fontweight='bold')
         if rt:
             mid_y = np.sqrt(bv * fv)
             ax2.text(xi, mid_y, rt, ha='center', va='center', fontsize=5.6, fontweight='bold', color=C_DARK, bbox=dict(boxstyle='round,pad=0.12', facecolor='white', edgecolor='none', alpha=0.88))
     ax2.set_yscale('log')
-    ax2.set_ylim(0.012, 260)
+    ax2.set_xlim(-0.45, 5.45)
+    ax2.set_ylim(0.010, 320)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(reg_names, fontsize=6.4)
     ax2.set_ylabel('MAPE (%) [log scale]')
@@ -439,8 +442,8 @@ def get_real_world_curves():
 
 def make_fig4(compiled):
     curves = get_real_world_curves()
-    fig = plt.figure(figsize=(7.6, 6.4))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 0.92], hspace=0.40)
+    fig = plt.figure(figsize=(7.6, 6.8))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 0.92], hspace=0.46)
     gs_top = gs[0].subgridspec(1, 2, width_ratios=[0.95, 1.35], wspace=0.28)
     gs_bot = gs[1].subgridspec(1, 3, wspace=0.26)
 
@@ -462,12 +465,12 @@ def make_fig4(compiled):
     ax1.text(3 - w, sb[3] + 0.05, f'{sb[3]:.2f}', ha='center', va='bottom', fontsize=6.0, fontweight='bold', color='#B45309')
     ax1.text(3, sm[3] + 0.05, f'{sm[3]:.2f}', ha='center', va='bottom', fontsize=6.0, fontweight='bold', color=C_OURS_MED)
     ax1.text(5, sm[5] + 0.05, f'{sm[5]:.2f}', ha='center', va='bottom', fontsize=6.2, fontweight='bold', color=C_OURS_MED)
-    ax1.set_ylim(0, 2.05)
+    ax1.set_ylim(0, 2.55)
     ax1.set_xticks(x1)
     ax1.set_xticklabels(lbls_s, fontsize=6.8)
     ax1.set_ylabel('Total MAPE (%)')
     ax1.set_title('200-Cycle SEI Degradation', pad=10)
-    ax1.legend(loc='upper left', fontsize=6.1, frameon=True, facecolor='white', edgecolor='#E5E7EB', ncol=2)
+    ax1.legend(loc='upper center', bbox_to_anchor=(0.5, 0.99), fontsize=6.0, frameon=True, facecolor='white', edgecolor='#E5E7EB', ncol=2)
     ax1.grid(axis='y', linestyle='--', alpha=0.25)
     panel_tag(ax1, '(a)', x=-0.18, y=1.08)
 
@@ -495,16 +498,16 @@ def make_fig4(compiled):
     ax2.bar(x2 + w2, r_med, w2, color=C_OURS_MED, label='Ours (med, Med 26.5%)')
     ax2.axvline(2.5, color=C_GRAY, linestyle='--', linewidth=0.8, alpha=0.6)
     ax2.axvline(6.5, color=C_GRAY, linestyle='--', linewidth=0.8, alpha=0.6)
-    ax2.text(1.0, 620, 'CALCE', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
-    ax2.text(4.5, 620, 'NASA', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
-    ax2.text(7.5, 620, 'Oxford', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
+    ax2.text(1.0, 760, 'CALCE', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
+    ax2.text(4.5, 760, 'NASA', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
+    ax2.text(7.5, 760, 'Oxford', ha='center', fontsize=6.8, fontweight='bold', color=C_GRAY)
     ax2.set_yscale('log')
-    ax2.set_ylim(10, 3600)
+    ax2.set_ylim(10, 4800)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(r_lbls, fontsize=6.7, rotation=20)
     ax2.set_ylabel('Total MAPE (%) [log scale]')
     ax2.set_title('Real Cells (n=9; 73.8 vs 99.9 Evals)', pad=10)
-    ax2.legend(loc='upper right', fontsize=6.0, frameon=True, facecolor='white', edgecolor='#E5E7EB', ncol=2)
+    ax2.legend(loc='upper center', bbox_to_anchor=(0.5, 0.99), fontsize=6.0, frameon=True, facecolor='white', edgecolor='#E5E7EB', ncol=2)
     ax2.grid(axis='y', linestyle='--', alpha=0.25)
     panel_tag(ax2, '(b)', x=-0.12, y=1.08)
 
@@ -513,6 +516,7 @@ def make_fig4(compiled):
         ('real_world__case_nasa_B0006', '(c2) NASA B0006'),
         ('real_world__case_oxford_Cell2', '(c3) Oxford Cell2'),
     ]
+    shared_handles, shared_labels = None, None
     for idx, (k, ttl) in enumerate(sel_keys):
         ax = fig.add_subplot(gs_bot[0, idx])
         cd = curves[k]
@@ -520,16 +524,20 @@ def make_fig4(compiled):
         t_base = np.asarray(cd['t_base']) / 3600.0
         t_cal = np.asarray(cd['t_cal']) / 3600.0
         ax.plot(t_obs, cd['v_obs'], color=C_DARK, linewidth=1.8, label='Measured')
-        ax.plot(t_base, cd['v_base'], color='#9CA3AF', linestyle=':', linewidth=1.2, label=f"Prior (V: {cd['base_v_mape']:.1f}%)")
-        ax.plot(t_cal, cd['v_cal'], color=C_OURS_MED, linestyle='--', linewidth=1.5, label=f"Ours (V: {cd['v_mape']:.2f}%)")
+        ax.plot(t_base, cd['v_base'], color='#9CA3AF', linestyle=':', linewidth=1.2, label='Prior Baseline')
+        ax.plot(t_cal, cd['v_cal'], color=C_OURS_MED, linestyle='--', linewidth=1.5, label='Ours (med)')
+        if idx == 0:
+            shared_handles, shared_labels = ax.get_legend_handles_labels()
         ax.set_xlabel('Time (h)')
         if idx == 0:
             ax.set_ylabel('Terminal Voltage (V)')
-        ax.set_title(ttl, fontsize=8.4, pad=5)
-        ax.legend(loc='lower left', fontsize=6.1, frameon=True, facecolor='white', edgecolor='#E5E7EB')
+        ax.set_title(f"{ttl}\n$V_{{MAPE}}$: {cd['base_v_mape']:.1f}% $\\rightarrow$ {cd['v_mape']:.2f}%", fontsize=7.6, pad=5)
         ax.grid(True, linestyle='--', alpha=0.25)
         if idx == 0:
-            panel_tag(ax, '(c)', x=-0.22, y=1.08)
+            panel_tag(ax, '(c)', x=-0.22, y=1.14)
+
+    if shared_handles:
+        fig.legend(shared_handles, shared_labels, loc='lower center', bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=7.0)
 
     save_fig(fig, 'fig4_sei_and_real_world')
 
@@ -539,8 +547,8 @@ def make_fig5(compiled):
     cases = t5['cases']
     keys = list(cases.keys())
     s5 = t5['summary']
-    fig = plt.figure(figsize=(8.0, 5.9))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.06, 0.94], hspace=0.44, wspace=0.30)
+    fig = plt.figure(figsize=(8.0, 6.2))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.06, 0.94], hspace=0.48, wspace=0.30)
 
     ax1 = fig.add_subplot(gs[0, :])
     lbls = [f"c{cases[k]['case_id']}" for k in keys] + ['Mean', 'Med.']
@@ -565,11 +573,11 @@ def make_fig5(compiled):
     ax1.set_ylim(0.18, 650)
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=6.3)
-    ax1.set_ylabel('Unseen Held-Out MAPE (%) [log scale]')
-    ax1.set_title('Held-Out Extrapolation (n=20: D-Opt < Single 15/20 p=0.0152; < Random 14/20 p=0.0333)', pad=10, fontsize=8.8)
-    ax1.legend(loc='lower left', ncol=3, frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.6)
+    ax1.set_ylabel('Unseen MAPE (%) [log]')
+    ax1.set_title('Held-Out Extrapolation (n=20: D-Opt < Single 15/20 p=0.0152; < Random 14/20 p=0.0333)', pad=24, fontsize=8.8)
+    ax1.legend(loc='lower center', bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.6)
     ax1.grid(axis='y', linestyle='--', alpha=0.25)
-    panel_tag(ax1, '(a)', x=-0.08, y=1.07)
+    panel_tag(ax1, '(a)', x=-0.08, y=1.15)
 
     ax2 = fig.add_subplot(gs[1, 0])
     chems = ['Chen2020', 'ORegan2022', 'Prada2013', 'Ecker2015', 'Marquis2019']
@@ -584,16 +592,16 @@ def make_fig5(compiled):
     ax2.bar(xc, cr, wc, color=C_BARE, label='Random 2nd')
     bd = ax2.bar(xc + wc, cd, wc, color=C_OURS_MED, label='Fisher D-Opt')
     for br, val in zip(bd, cd):
-        ax2.text(br.get_x() + br.get_width() / 2, val * 1.15, f'{val:.1f}' if val >= 5 else f'{val:.2f}', ha='center', va='bottom', fontsize=6.0, fontweight='bold', color=C_OURS_MED)
+        ax2.text(br.get_x() + br.get_width() * 0.55, val * 1.18, f'{val:.1f}' if val >= 5 else f'{val:.2f}', ha='center', va='bottom', fontsize=6.2, fontweight='bold', color=C_OURS_MED)
     ax2.set_yscale('log')
-    ax2.set_ylim(0.5, 320)
+    ax2.set_ylim(0.5, 420)
     ax2.set_xticks(xc)
     ax2.set_xticklabels(c_short, fontsize=6.8)
-    ax2.set_ylabel('Mean Unseen MAPE (%) [log scale]')
+    ax2.set_ylabel('Mean Unseen MAPE (%) [log]')
     ax2.set_title('Per-Chemistry Mean (5/5 Won)', pad=8, fontsize=8.8)
     ax2.legend(loc='upper right', frameon=True, facecolor='white', edgecolor='#E5E7EB', fontsize=6.4)
     ax2.grid(axis='y', linestyle='--', alpha=0.25)
-    panel_tag(ax2, '(b)', x=-0.22, y=1.06)
+    panel_tag(ax2, '(b)', x=-0.20, y=1.08)
 
     ax3 = fig.add_subplot(gs[1, 1])
     chem_colors = {'Chen2020': C_OURS_MED, 'ORegan2022': C_PAPER, 'Prada2013': C_OSS, 'Ecker2015': C_PURE, 'Marquis2019': C_BARE}
@@ -603,48 +611,191 @@ def make_fig5(compiled):
     for yp, c in enumerate(chems):
         pts_g = [cases[k]['op4_d_opt_gain'] for k in keys if cases[k]['param_name'] == c]
         ax3.scatter(pts_g, np.full(len(pts_g), yp), color=C_DARK, s=16, zorder=5, alpha=0.85)
-        ax3.text(max(pts_g) + 1.2, yp, f'+{bc[c]["mean_gain"]:.1f}', va='center', ha='left', fontsize=6.5, fontweight='bold', color=C_DARK)
+        ax3.text(2.0, yp, f'+{bc[c]["mean_gain"]:.1f}', va='center', ha='left', fontsize=6.6, fontweight='bold', color='white', zorder=6)
     ov_g = s5['fisher_d_optimal']['mean_d_opt_gain']
     ax3.axvline(ov_g, color=C_DARK, linestyle='--', linewidth=1.0)
     ax3.text(ov_g + 0.8, -0.58, f'Overall mean: +{ov_g:.1f}', ha='left', va='center', fontsize=6.4, fontweight='bold', color=C_DARK)
-    ax3.set_xlim(0, 62)
+    ax3.set_xlim(0, 60)
     ax3.set_ylim(4.65, -0.90)
     ax3.set_yticks(y_pos)
     ax3.set_yticklabels(chems, fontsize=7.0)
     ax3.set_xlabel(r'Fisher Information Gain $\Delta \log\det(F_t + \epsilon I)$')
     ax3.set_title('Fisher Gain Across 20 Cases', pad=8, fontsize=8.8)
     ax3.grid(axis='x', linestyle='--', alpha=0.25)
-    panel_tag(ax3, '(c)', x=-0.24, y=1.06)
+    panel_tag(ax3, '(c)', x=-0.24, y=1.08)
 
     save_fig(fig, 'fig5_operator4_active_protocol')
 
 
-def make_fig6(compiled):
-    t1 = compiled['table1_main_200']['overall_200']
-    t6 = compiled['table6_compute_and_tokens']
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.8, 3.5), gridspec_kw={'wspace': 0.34})
+def get_convergence_curves():
+    cache_path = FIG_DIR / 'convergence_curves_cache.json'
+    if cache_path.exists():
+        cc = json.loads(cache_path.read_text(encoding='utf-8'))
+        t_cmaes = next((i + 1 for i, v in enumerate(cc['ours_med']['median']) if v < cc['cmaes']['median'][-1]), None)
+        t_paper = next((i + 1 for i, v in enumerate(cc['ours_med']['median']) if v < cc['paper']['median'][-1]), None)
+        print(f'CONVERGENCE_CROSS: ours_med < cmaes_final({cc["cmaes"]["median"][-1]:.2f}%) at t={t_cmaes}; ours_med < paper_final({cc["paper"]["median"][-1]:.2f}%) at t={t_paper}')
+        return cc
 
-    pts = [
-        ('SciPy TRF (0-Tok)\n[67.0%, 78.1 ev]', t1['bbo_trf']['mean_evals'], t1['bbo_trf']['mean_mape'], C_PURE, 's', 48, (-64, -2), True),
-        ('Paper (flash, med)\n[25.9%, 100.1 ev]', t1['paper_flash_med']['mean_evals'], t1['paper_flash_med']['mean_mape'], C_PAPER, 'X', 62, (-76, 12), True),
-        ('DE (0-Tok)\n[14.9%, 100.0 ev]', t1['bbo_de']['mean_evals'], t1['bbo_de']['mean_mape'], C_BARE, 'd', 52, (-80, 12), True),
-        ('CMA-ES (0-Tok)\n[12.5%, 100.0 ev]', t1['bbo_cmaes']['mean_evals'], t1['bbo_cmaes']['mean_mape'], C_NH, 'v', 52, (-80, -6), True),
-        ('GP-BO (0-Tok)\n[12.3%, 100.0 ev]', t1['bbo_gpbo']['mean_evals'], t1['bbo_gpbo']['mean_mape'], '#8B5CF6', '^', 52, (-80, -24), True),
-        ('Ours (oss-120b)\n[17.5%, 31.2 ev]', t1['ours_oss_med']['mean_evals'], t1['ours_oss_med']['mean_mape'], C_OSS, '^', 58, (8, -8), False),
-        ('Ours (flash, max)\n[2.20%, 69.3 ev]', t1['ours_flash_max']['mean_evals'], t1['ours_flash_max']['mean_mape'], C_OURS_MAX, 'o', 58, (-64, 24), True),
-        ('Ours (flash, med)\n[1.98%, 73.8 ev]', t1['ours_flash_med']['mean_evals'], t1['ours_flash_med']['mean_mape'], C_OURS_MED, '*', 125, (14, 10), True),
+    ledger_runs = {
+        'ours_med': 'skill_v21_medium_full200_100e',
+        'ours_max': 'skill_v21_full200_100e',
+        'ours_oss': 'oss_full200_100e',
+        'cmaes': 'bbo_cmaes_full200_100e',
+        'gpbo': 'bbo_gpbo_full200_100e',
+        'de': 'bbo_de_full200_100e',
+        'trf': 'bbo_trf_full200_100e',
+    }
+    out = {}
+
+    for key, run_dir in ledger_runs.items():
+        curves, finals, eval_counts = [], [], []
+        for ev_path in sorted(glob.glob(str(EXP_ROOT / run_dir / '*' / 'evaluation.json'))):
+            cdir = Path(ev_path).parent
+            ev = json.loads(Path(ev_path).read_text(encoding='utf-8'))
+            fin = float(ev['final']['total_mape'])
+            base_m = float(ev['baseline']['total_mape'])
+            led = cdir / 'ledger.jsonl'
+            best = float('inf')
+            arr = np.full(100, np.nan)
+            n_ev = 0
+            if led.exists():
+                with led.open(encoding='utf-8') as f:
+                    for line in f:
+                        if not line.strip():
+                            continue
+                        row = json.loads(line)
+                        n_ev += 1
+                        m = row.get('total_mape')
+                        if m is not None and np.isfinite(m) and float(m) < best:
+                            best = float(m)
+                        if n_ev <= 100 and np.isfinite(best):
+                            arr[n_ev - 1] = best
+            for i in range(100):
+                if np.isnan(arr[i]):
+                    arr[i] = arr[i - 1] if i > 0 else (base_m if np.isfinite(base_m) else fin)
+            curves.append(arr)
+            finals.append(fin)
+            eval_counts.append(n_ev)
+        mat = np.asarray(curves)
+        out[key] = {
+            'n': int(len(curves)),
+            'mean_evals': float(np.mean(eval_counts)),
+            'final_median': float(np.median(finals)),
+            'median': np.median(mat, axis=0).tolist(),
+            'p25': np.percentile(mat, 25, axis=0).tolist(),
+            'p75': np.percentile(mat, 75, axis=0).tolist(),
+            'mean': np.mean(mat, axis=0).tolist(),
+        }
+
+    pat_q = re.compile(r'Q_mape:\s*([0-9.eE+-]+)')
+    pat_i = re.compile(r'I_mape:\s*([0-9.eE+-]+)')
+    pat_v = re.compile(r'V_mape:\s*([0-9.eE+-]+)')
+    p_curves, p_finals, p_evals = [], [], []
+    for ev_path in sorted(glob.glob(str(EXP_ROOT / 'paper_agent_full200_merged' / '*' / 'evaluation.json'))):
+        cdir = Path(ev_path).parent
+        ev = json.loads(Path(ev_path).read_text(encoding='utf-8'))
+        fin = float(ev['final']['total_mape'])
+        base_m = float(ev['baseline']['total_mape'])
+        vals = []
+        wpath = cdir / 'warmup.jsonl'
+        if wpath.exists():
+            with wpath.open(encoding='utf-8') as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    r = json.loads(line)
+                    lo = r.get('loss') or {}
+                    if all(k in lo and lo[k] is not None for k in ('Q_mape', 'I_mape', 'V_mape')):
+                        vals.append(float(lo['Q_mape']) + float(lo['I_mape']) + float(lo['V_mape']))
+                    else:
+                        vals.append(np.nan)
+        mpath = cdir / 'memory.jsonl'
+        if mpath.exists():
+            mem = json.loads(mpath.read_text(encoding='utf-8'))
+            for msg in mem:
+                if msg.get('role') != 'user':
+                    continue
+                txt = msg.get('content', '')
+                if 'Here are the results:' not in txt:
+                    continue
+                mq, mi, mv = pat_q.search(txt), pat_i.search(txt), pat_v.search(txt)
+                if mq and mi and mv:
+                    vals.append(float(mq.group(1)) + float(mi.group(1)) + float(mv.group(1)))
+                else:
+                    vals.append(np.nan)
+        arr = np.full(100, np.nan)
+        best = float('inf')
+        for idx, v in enumerate(vals[:100]):
+            if np.isfinite(v) and v < best:
+                best = v
+            if np.isfinite(best):
+                arr[idx] = best
+        for i in range(100):
+            if np.isnan(arr[i]):
+                arr[i] = arr[i - 1] if i > 0 else (base_m if np.isfinite(base_m) else fin)
+        p_curves.append(arr)
+        p_finals.append(fin)
+        p_evals.append(len(vals))
+    pmat = np.asarray(p_curves)
+    out['paper'] = {
+        'n': int(len(p_curves)),
+        'mean_evals': float(np.mean(p_evals)),
+        'final_median': float(np.median(p_finals)),
+        'median': np.median(pmat, axis=0).tolist(),
+        'p25': np.percentile(pmat, 25, axis=0).tolist(),
+        'p75': np.percentile(pmat, 75, axis=0).tolist(),
+        'mean': np.mean(pmat, axis=0).tolist(),
+    }
+
+    cache_path.write_text(json.dumps(out), encoding='utf-8')
+    t_cmaes = next((i + 1 for i, v in enumerate(out['ours_med']['median']) if v < out['cmaes']['median'][-1]), None)
+    t_paper = next((i + 1 for i, v in enumerate(out['ours_med']['median']) if v < out['paper']['median'][-1]), None)
+    print(f'CONVERGENCE_CROSS: ours_med < cmaes_final({out["cmaes"]["median"][-1]:.2f}%) at t={t_cmaes}; ours_med < paper_final({out["paper"]["median"][-1]:.2f}%) at t={t_paper}')
+    return out
+
+
+def make_fig6(compiled):
+    cc = get_convergence_curves()
+    t6 = compiled['table6_compute_and_tokens']
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 3.7), gridspec_kw={'wspace': 0.32})
+
+    t = np.arange(1, 101)
+    ax1.axvspan(1, 20, color='#F3F4F6', alpha=0.85, zorder=0)
+    ax1.axvline(20, color='#9CA3AF', linestyle=':', linewidth=0.9, zorder=1)
+    ax1.text(10.5, 0.20, 'Warm-up\n' + r'($t \leq 20$)', ha='center', va='center', fontsize=6.0, style='italic', color=C_GRAY, zorder=2)
+
+    p25 = np.clip(np.asarray(cc['ours_med']['p25']), 0.05, None)
+    p75 = np.asarray(cc['ours_med']['p75'])
+    ax1.fill_between(t, p25, p75, color=C_OURS_MED, alpha=0.14, zorder=2, label='Ours IQR (25–75%)')
+
+    lines_cfg = [
+        ('trf', 'SciPy TRF (0-Tok)', C_PURE, 1.2, '-', 0.85, 3),
+        ('de', 'DE (0-Tok)', C_BARE, 1.25, '--', 0.90, 3),
+        ('gpbo', 'GP-BO (0-Tok)', '#8B5CF6', 1.30, ':', 0.95, 3),
+        ('cmaes', 'CMA-ES (0-Tok)', C_NH, 1.35, '-.', 0.95, 3),
+        ('ours_oss', 'Ours (oss-120b)', C_OSS, 1.40, '--', 0.95, 4),
+        ('paper', 'Paper (flash, med)', C_PAPER, 1.55, '-', 0.95, 4),
+        ('ours_med', 'Ours (flash, med)', C_OURS_MED, 2.20, '-', 1.0, 5),
     ]
-    for lbl, ev, mp, col, mk, sz, (dx, dy), use_arr in pts:
-        ax1.scatter([ev], [mp], color=col, marker=mk, s=sz, edgecolor='white', linewidth=0.6, zorder=5)
-        ap = dict(arrowstyle='-', lw=0.6, color=col, alpha=0.8) if use_arr else None
-        ax1.annotate(lbl, (ev, mp), xytext=(dx, dy), textcoords='offset points', fontsize=5.8, fontweight='bold' if 'Ours (flash' in lbl else 'normal', color=col if 'Ours (flash' in lbl else C_DARK, arrowprops=ap)
-    ax1.axvspan(60, 77, ymin=0.0, ymax=0.28, color='#EBF5FF', alpha=0.55, zorder=0)
+    for key, lbl, col, lw, ls, alp, zd in lines_cfg:
+        y = np.asarray(cc[key]['median'])
+        ax1.plot(t, y, color=col, linewidth=lw, linestyle=ls, alpha=alp, label=lbl, zorder=zd)
+
+    oss_x = cc['ours_oss']['mean_evals']
+    oss_y = float(np.interp(oss_x, t, cc['ours_oss']['median']))
+    ax1.scatter([oss_x], [oss_y], color=C_OSS, marker='^', s=44, edgecolor='white', linewidth=0.6, zorder=6)
+
+    med_x = cc['ours_med']['mean_evals']
+    med_y = float(np.interp(med_x, t, cc['ours_med']['median']))
+    ax1.scatter([med_x], [med_y], color=C_OURS_MED, marker='*', s=95, edgecolor='white', linewidth=0.6, zorder=6)
+
     ax1.set_yscale('log')
-    ax1.set_xlim(22, 112)
-    ax1.set_ylim(1.1, 130)
-    ax1.set_xlabel('Mean PyBaMM Evaluations (Budget Cap = 100)')
-    ax1.set_ylabel('Mean Total MAPE (%) [log scale]')
-    ax1.set_title('200-Case Accuracy–Budget Pareto', pad=10)
+    ax1.set_xlim(1, 102)
+    ax1.set_ylim(0.08, 450)
+    ax1.set_xlabel('PyBaMM Evaluations (Budget Cap = 100)')
+    ax1.set_ylabel('Median Best-So-Far MAPE (%) [log]')
+    ax1.set_title('200-Case Anytime Convergence (n = 200)', pad=10)
+    ax1.legend(loc='upper right', ncol=2, fontsize=5.7, frameon=True, facecolor='white', edgecolor='#E5E7EB', handlelength=1.8, columnspacing=0.9)
     ax1.grid(True, linestyle='--', alpha=0.25)
     panel_tag(ax1, '(a)', x=-0.16, y=1.08)
 
