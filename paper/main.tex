@@ -75,7 +75,25 @@
 \end{highlights}
 
 \begin{abstract}
-Calibrating physics-based Doyle--Fuller--Newman (DFN) battery digital twins from terminal data is a coupled, ill-posed inverse problem hindered by multi-scale sensitivities, differential-algebraic equation (DAE) crashes, and single-protocol equifinality. Existing Large Language Model (LLM) agents lack formal feasibility or non-degradation guarantees, local curvature refinement, and active experiment selection. We present a physics-constrained, sensitivity-guided neuro-symbolic framework coupling an LLM reasoner with four deterministic log-ratio operators: (1) box-feasibility projection with strict no-harm incumbent tracking; (2) empirical Jacobian and Fisher Information Matrix (FIM) diagnostics; (3) subspace Levenberg--Marquardt and log-MAPE trust-region refinement with crash bisection; and (4) \emph{in-silico} Fisher D-optimal protocol selection. We establish formal guarantees for admissibility, probability-1 monotonicity, asymptotic stationarity, and $(1-1/e)$ submodular D-optimality. Across 200 five-chemistry DFN tasks, our solver cuts MAPE $6.1\times$ in 10\%-trimmed mean ($1.04\%$ vs.\ $6.38\%$), $4.9\times$ in median ($0.53\%$ vs.\ $2.58\%$), and $13.1\times$ in mean ($1.98\%$ vs.\ $25.93\%$, $p=5.24\times 10^{-27}$) over matched \emph{Battery-Sim-Agent}, and beats four matched 0-Token classical optimizers (\texttt{GP-BO} $12.26\%$, \texttt{CMA-ES} $12.47\%$, \texttt{DE} $14.90\%$, \texttt{SciPy TRF} $66.98\%$, all $p \le 2.94\times 10^{-31}$) with zero $>50\%$ failures and $26.2\%$ fewer simulations. On 200-cycle degradation and 9 commercial cells, it achieves $0.28\%$ ($0.00\%$ max-effort) SEI MAPE and $26.47\%$ median ($48.69\%$ mean) real-cell MAPE, topping all classical baselines while revealing NASA isothermal bias. Stratified ablations show coding agents excel on 1D tasks, whereas our solver dominates 40 coupled 9D NMC811 tasks ($4.44\%$ vs.\ $10.08\%$, $p=0.0044$) and D-optimal protocol design halves unseen extrapolation error ($22.34\%$ vs.\ $45.16\%$, $p=0.0152$).
+Calibrating physics-based Doyle--Fuller--Newman (DFN) battery digital twins from terminal data is a coupled, 
+ill-posed inverse problem hindered by multi-scale sensitivities, differential-algebraic equation (DAE) crashes, 
+and single-protocol equifinality. Existing Large Language Model (LLM) agents lack formal feasibility or 
+non-degradation guarantees, local curvature refinement, and active experiment selection. 
+We present a physics-constrained, sensitivity-guided neuro-symbolic framework coupling an LLM reasoner with 
+four deterministic log-ratio operators: (1) box-feasibility projection with strict no-harm incumbent tracking; 
+(2) empirical Jacobian and Fisher Information Matrix (FIM) diagnostics; (3) subspace Levenberg--Marquardt and 
+log-MAPE trust-region refinement with crash bisection; and (4) \emph{in-silico} Fisher D-optimal protocol selection. 
+We establish formal guarantees for admissibility, probability-1 monotonicity, asymptotic stationarity, 
+and $(1-1/e)$ submodular D-optimality. Across 200 five-chemistry DFN tasks, our solver cuts 
+MAPE $6.1\times$ in 10\%-trimmed mean ($1.04\%$ vs.\ $6.38\%$), $4.9\times$ in median ($0.53\%$ vs.\ $2.58\%$), 
+and $13.1\times$ in mean ($1.98\%$ vs.\ $25.93\%$, $p=5.24\times 10^{-27}$) over matched \emph{Battery-Sim-Agent}, 
+and beats four matched 0-Token classical optimizers (\texttt{GP-BO} $12.26\%$, \texttt{CMA-ES} $12.47\%$, 
+\texttt{DE} $14.90\%$, \texttt{SciPy TRF} $66.98\%$, all $p \le 2.94\times 10^{-31}$) with zero $>50\%$ failures 
+and $26.2\%$ fewer simulations. On 200-cycle degradation and 9 commercial cells, 
+it achieves $0.28\%$ ($0.00\%$ max-effort) SEI MAPE and $26.47\%$ median ($48.69\%$ mean) real-cell MAPE, 
+topping all classical baselines while revealing NASA isothermal bias. Stratified ablations show coding agents excel 
+on 1D tasks, whereas our solver dominates 40 coupled 9D NMC811 tasks ($4.44\%$ vs.\ $10.08\%$, $p=0.0044$) and 
+D-optimal protocol design halves unseen extrapolation error ($22.34\%$ vs.\ $45.16\%$, $p=0.0152$).
 \end{abstract}
 
 \begin{keyword}
