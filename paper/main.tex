@@ -154,11 +154,11 @@ Calibrating a physics-based DFN digital twin requires inferring $d$ hidden micro
 We therefore reparameterize the inverse search into \textbf{scale-invariant log-ratio coordinates} relative to the literature prior $\theta_0 \in \mathbb{R}_+^d$:
 \begin{equation}
 \begin{aligned}
-z_i &= \log\!\left(\frac{\theta_i}{\theta_{i,0}}\right), \\
-\theta(z) &= \theta_0 \odot \exp(z), \qquad i = 1,\dots,d.
+z_i &= \log\!\left(\frac{\theta_i}{\theta_{i,0}}\right), \qquad i = 1,\dots,d, \\
+\theta(z) &= \theta_0 \odot \exp(z),
 \end{aligned}
 \end{equation}
-Multiplicative design or manufacturing tolerances $[0.5\times, 2.0\times]$ map symmetrically to $[-\ln 2, +\ln 2]$, equalizing local step geometry across disparate physical units. Calibration is formulated as a \textbf{doubly constrained inverse optimization problem}:
+where $\theta_i$ and $\theta_{i,0}$ denote the $i$-th components of $\theta$ and $\theta_0$, respectively, $\log(\cdot)$ denotes the natural logarithm throughout, and $\odot$ and $\exp(\cdot)$ denote the elementwise (Hadamard) product and exponential. Multiplicative design or manufacturing tolerances $[0.5\times, 2.0\times]$ map symmetrically to $[-\ln 2, +\ln 2]$, equalizing local step geometry across disparate physical units. Calibration is formulated as a \textbf{doubly constrained inverse optimization problem}:
 \begin{equation}
 \begin{aligned}
 z^\star &= \arg\min_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z), \\
@@ -166,7 +166,7 @@ z^\star &= \arg\min_{z \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(z),
 \end{aligned}
 \label{eq:doubly_constrained}
 \end{equation}
-where $\mathcal{C}$ is a closed hyper-rectangle in log-ratio coordinates encoding explicit physical admissibility limits (strictly positive particle radii and layer thicknesses, electrolyte/electrode porosities $\varepsilon_e \in [0.05, 0.85]$, Bruggeman coefficients $\in [1.0, 4.0]$, electrode width within $[0.15, 8.0]$ times its nominal prior $\theta_{0,i}$, ambient temperature $\in [273.15, 343.15]\text{ K}$, and bounded SEI kinetic/transport ratios) enforced via exact Euclidean box projection $\Pi_{\mathcal{C}}(z) = \operatorname{clip}(z, z_{\min}, z_{\max})$ with bound vectors $z_{\min} = (z_{1,\min},\dots,z_{d,\min})^\top$ and $z_{\max} = (z_{1,\max},\dots,z_{d,\max})^\top$, while $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ denotes the unknown implicit manifold where the DFN DAE solver (IDAKLU) integrates a complete cycle without physical concentration depletion or Butler--Volmer singularities.
+where $\mathcal{C}$ is a closed hyper-rectangle in log-ratio coordinates encoding explicit physical admissibility limits (strictly positive particle radii and layer thicknesses, electrolyte/electrode porosities $\varepsilon_e \in [0.05, 0.85]$, Bruggeman coefficients $\in [1.0, 4.0]$, electrode width within $[0.15, 8.0]$ times its nominal prior $\theta_{i,0}$, ambient temperature $\in [273.15, 343.15]\text{ K}$, and bounded SEI kinetic/transport ratios) enforced via exact Euclidean box projection $\Pi_{\mathcal{C}}(z) = \operatorname{clip}(z, z_{\min}, z_{\max})$ with bound vectors $z_{\min} = (z_{1,\min},\dots,z_{d,\min})^\top$ and $z_{\max} = (z_{1,\max},\dots,z_{d,\max})^\top$, while $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ denotes the unknown implicit manifold where the DFN DAE solver (IDAKLU) integrates a complete cycle without physical concentration depletion or Butler--Volmer singularities.
 
 Following multi-channel trajectory evaluation on piecewise cubic Hermite interpolating polynomial (PCHIP) resampled $1\text{ s}$ grids (zero-padded to align unequal cycle durations), the composite calibration loss is
 \begin{equation}
