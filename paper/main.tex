@@ -402,7 +402,7 @@ Table~\ref{tab:main200}, Table~\ref{tab:chem_mode}, and Fig.~\ref{fig:main200} s
 
 \begin{table*}[!t]
 \centering
-\caption{First-cycle DFN calibration performance across all 200 benchmark tasks (100 Regular multi-parameter + 100 Extreme single-parameter across five chemistries, simulation budget $B=100$), including four zero-token classical optimizers sharing identical log-ratio bounds $\mathcal{C}$. Paired win rates and one-sided Wilcoxon $p$-values compare \textbf{Ours (flash, med)} against each overall baseline (or Regular/Extreme vs.\ matched \emph{Battery-Sim-Agent}).}
+\caption{First-cycle DFN calibration performance across all 200 benchmark tasks (100 Regular multi-parameter + 100 Extreme single-parameter across five chemistries, simulation budget $B=100$), including four zero-token classical optimizers sharing identical log-ratio bounds $\mathcal{C}$. Paired win rates and one-sided Wilcoxon $p$-values compare \textbf{Ours (flash, med)} against each row within the corresponding split ($p_{\text{two}}$ shown for \texttt{max} vs.\ \texttt{med}).}
 \label{tab:main200}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccccccccc@{}}
@@ -415,29 +415,29 @@ Group ($n$) & Method (Model / Type) & Mean MAPE & 10\%-Trim. & Med.\ MAPE & $\te
 & DE (0-Tok, log-ratio) & 14.896 & 9.391 & 7.495 & 46.64 & 1.135 & 10 / 2 & 1 & 100.0 & \textbf{196/200} ($1.59\times 10^{-34}$) \\
 & CMA-ES (0-Tok, log-ratio) & 12.466 & 5.448 & 4.506 & 26.11 & 0.880 & 7 / 5 & 1 & 100.0 & \textbf{190/200} ($1.57\times 10^{-31}$) \\
 & GP-BO (0-Tok, log-ratio) & 12.264 & 7.406 & 5.316 & 37.51 & 1.035 & 7 / 3 & 1 & 100.0 & \textbf{195/200} ($1.40\times 10^{-33}$) \\
-& Ours (gpt-oss-120b, med) & 17.479 & 6.154 & 3.649 & 66.75 & 0.967 & 15 / 7 & 0 & 31.2 & 79/200 vs.\ Paper ($0.204$) \\
+& Ours (gpt-oss-120b, med) & 17.479 & 6.154 & 3.649 & 66.75 & 0.967 & 15 / 7 & 0 & 31.2 & \textbf{194/200} ($1.69\times 10^{-33}$) \\
 & \textbf{Ours (flash, med)} & \textbf{1.980} & 1.040 & \textbf{0.530} & 9.62 & \textbf{0.234} & \textbf{0 / 0} & \textbf{0} & 73.8 & Reference \\
 & Ours (flash, max) & 2.195 & \textbf{0.989} & 0.535 & \textbf{9.20} & 0.277 & 0 / 0 & 0 & 69.3 & $p_{\text{two vs med}}=0.561$ \\
 \midrule
 \multirow{8}{*}{Regular (100)}
 & Paper \cite{chen2026batterysimagent} (flash, med) & 12.865 & 3.764 & 1.915 & 62.69 & 0.738 & 6 / 2 & 1 & 100.0 & \textbf{84/100} ($1.73\times 10^{-13}$) \\
-& SciPy TRF (0-Tok, log-ratio) & 52.713 & 29.607 & 5.324 & 225.36 & 1.669 & 29 / 19 & 13 & 81.1 & -- \\
-& DE (0-Tok, log-ratio) & 12.687 & 8.807 & 6.909 & 53.78 & 1.146 & 6 / 0 & 0 & 100.0 & -- \\
-& CMA-ES (0-Tok, log-ratio) & 10.704 & 4.789 & 4.008 & 27.17 & 0.873 & 3 / 2 & 0 & 100.0 & -- \\
-& GP-BO (0-Tok, log-ratio) & 12.853 & 6.669 & 5.011 & 34.73 & 1.110 & 3 / 2 & 1 & 100.0 & -- \\
-& Ours (gpt-oss-120b, med) & 12.531 & 6.111 & 3.223 & 63.16 & 0.971 & 6 / 2 & 0 & 30.6 & -- \\
+& SciPy TRF (0-Tok, log-ratio) & 52.713 & 29.607 & 5.324 & 225.36 & 1.669 & 29 / 19 & 13 & 81.1 & \textbf{91/100} ($1.67\times 10^{-15}$) \\
+& DE (0-Tok, log-ratio) & 12.687 & 8.807 & 6.909 & 53.78 & 1.146 & 6 / 0 & 0 & 100.0 & \textbf{97/100} ($3.56\times 10^{-18}$) \\
+& CMA-ES (0-Tok, log-ratio) & 10.704 & 4.789 & 4.008 & 27.17 & 0.873 & 3 / 2 & 0 & 100.0 & \textbf{94/100} ($4.41\times 10^{-16}$) \\
+& GP-BO (0-Tok, log-ratio) & 12.853 & 6.669 & 5.011 & 34.73 & 1.110 & 3 / 2 & 1 & 100.0 & \textbf{97/100} ($8.45\times 10^{-18}$) \\
+& Ours (gpt-oss-120b, med) & 12.531 & 6.111 & 3.223 & 63.16 & 0.971 & 6 / 2 & 0 & 30.6 & \textbf{96/100} ($2.30\times 10^{-17}$) \\
 & \textbf{Ours (flash, med)} & \textbf{2.155} & 1.089 & 0.646 & \textbf{10.85} & \textbf{0.280} & \textbf{0 / 0} & \textbf{0} & 76.8 & Reference \\
-& Ours (flash, max) & 2.845 & \textbf{1.030} & \textbf{0.554} & 14.09 & 0.363 & 0 / 0 & 0 & 71.5 & -- \\
+& Ours (flash, max) & 2.845 & \textbf{1.030} & \textbf{0.554} & 14.09 & 0.363 & 0 / 0 & 0 & 71.5 & $p_{\text{two vs med}}=0.902$ \\
 \midrule
 \multirow{8}{*}{Extreme (100)}
 & Paper \cite{chen2026batterysimagent} (flash, med) & 38.995 & 11.806 & 2.917 & 242.20 & 1.167 & 16 / 10 & 5 & 100.1 & \textbf{91/100} ($2.20\times 10^{-15}$) \\
-& SciPy TRF (0-Tok, log-ratio) & 81.256 & 40.509 & 10.514 & 370.75 & 2.102 & 26 / 23 & 12 & 75.0 & -- \\
-& DE (0-Tok, log-ratio) & 17.105 & 10.038 & 8.146 & 39.61 & 1.124 & 4 / 2 & 1 & 100.0 & -- \\
-& CMA-ES (0-Tok, log-ratio) & 14.228 & 6.165 & 5.091 & 21.79 & 0.887 & 4 / 3 & 1 & 100.0 & -- \\
-& GP-BO (0-Tok, log-ratio) & 11.675 & 8.176 & 6.078 & 40.88 & 0.961 & 4 / 1 & 0 & 100.0 & -- \\
-& Ours (gpt-oss-120b, med) & 22.427 & 6.211 & 3.969 & 75.92 & 0.963 & 9 / 5 & 0 & 31.7 & -- \\
+& SciPy TRF (0-Tok, log-ratio) & 81.256 & 40.509 & 10.514 & 370.75 & 2.102 & 26 / 23 & 12 & 75.0 & \textbf{94/100} ($1.44\times 10^{-17}$) \\
+& DE (0-Tok, log-ratio) & 17.105 & 10.038 & 8.146 & 39.61 & 1.124 & 4 / 2 & 1 & 100.0 & \textbf{99/100} ($2.56\times 10^{-18}$) \\
+& CMA-ES (0-Tok, log-ratio) & 14.228 & 6.165 & 5.091 & 21.79 & 0.887 & 4 / 3 & 1 & 100.0 & \textbf{96/100} ($3.27\times 10^{-17}$) \\
+& GP-BO (0-Tok, log-ratio) & 11.675 & 8.176 & 6.078 & 40.88 & 0.961 & 4 / 1 & 0 & 100.0 & \textbf{98/100} ($1.01\times 10^{-17}$) \\
+& Ours (gpt-oss-120b, med) & 22.427 & 6.211 & 3.969 & 75.92 & 0.963 & 9 / 5 & 0 & 31.7 & \textbf{98/100} ($4.95\times 10^{-18}$) \\
 & \textbf{Ours (flash, med)} & 1.806 & 1.001 & \textbf{0.383} & \textbf{5.33} & \textbf{0.188} & \textbf{0 / 0} & \textbf{0} & 70.8 & Reference \\
-& Ours (flash, max) & \textbf{1.546} & \textbf{0.979} & 0.422 & 5.67 & 0.191 & 0 / 0 & 0 & 67.1 & -- \\
+& Ours (flash, max) & \textbf{1.546} & \textbf{0.979} & 0.422 & 5.67 & 0.191 & 0 / 0 & 0 & 67.1 & $p_{\text{two vs med}}=0.501$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -501,8 +501,8 @@ Pure Numerical (w/o LLM) & 70.453 (1.346) & 407.661 & \textbf{0.0039} & 2.066 (1
 w/o Trust-Region (Op.~3) & 2.803 (0.250) & 22.604 & 0.7695 & 0.878 (0.401) & 2.315 & 0.2754 & 68.0 / 98.4 \\
 w/o Jacobian/FIM (Op.~2) & 2.412 (0.021) & 23.620 & 0.7695 & 0.648 (0.348) & 3.556 & 1.0000 & 51.6 / 99.8 \\
 w/o Safety Gate (Op.~1) & 1.578 (0.017) & 11.607 & 0.7695 & 0.624 (0.483) & 2.172 & 0.8457 & 72.7 / 89.3 \\
-Bare Agent (Coding, med) & \textbf{0.060} (\textbf{0.000}) & -- & 0.0645 & 0.768 (0.537) & 2.209 & 0.9219 & \textbf{33.8} / 99.7 \\
-\textbf{Full (med)} & 1.385 (0.132) & \textbf{4.566} & -- & \textbf{0.642} (\textbf{0.419}) & \textbf{1.645} & -- & 62.6 / 87.8 \\
+Bare Agent (Coding, med) & \textbf{0.060} (\textbf{0.000}) & \textbf{0.575} & 0.0645 & 0.768 (0.537) & 2.209 & 0.9219 & \textbf{33.8} / 99.7 \\
+\textbf{Full (med)} & 1.385 (0.132) & 4.566 & -- & \textbf{0.642} (\textbf{0.419}) & \textbf{1.645} & -- & 62.6 / 87.8 \\
 Full (max) & 1.001 (0.285) & 5.015 & -- & 0.709 (0.554) & 2.916 & -- & 60.0 / 81.7 \\
 \midrule
 \multicolumn{8}{@{}l}{\textbf{Panel B: Full Stiff Coupled \texttt{ORegan2022} Population Five-Way Ablation (\texttt{ORegan20}, $n=20$, effort=medium)}} \\
@@ -514,7 +514,7 @@ w/o Safety Gate (Op.~1) & 7.315 & 2.881 & 48.00 & 1 / 0 & 1.0000 & 0.2162 & 90.0
 w/o Trust-Region (Op.~3) & 11.534 & 2.660 & 73.59 & 2 / 2 & 0.4872 & 0.2611 & 91.0 \\
 Bare Agent (Coding, med) & 15.911 & 5.758 & 70.21 & 3 / 3 & 0.2308 & \textbf{0.0032} & 99.7 \\
 w/o Jacobian/FIM (Op.~2) & 27.778 & \textbf{2.454} & 223.95 & 5 / 2 & \textbf{0.0471} & 0.1893 & 70.5 \\
-Full (max) (ref.) & 9.348 & 2.576 & 48.15 & 2 / 0 & 0.4872 & 0.9273 & -- \\
+Full (max) (ref.) & 9.348 & 2.576 & 48.15 & 2 / 0 & 0.4872 & 0.9273 & 73.0 \\
 \bottomrule
 \end{tabular}%
 }
@@ -588,9 +588,9 @@ Suite & Case / Repository Group & Baseline MAPE & Bare (med) MAPE (Evals) & \tex
 & \texttt{oxford\_Cell1} & 41.2 & 41.06 (99) & 26.47 (16.9/6.6/3.0, 45) & \textbf{24.62} \\
 & \texttt{oxford\_Cell2} & 41.8 & \textbf{24.49} (100) & 24.92 (20.4/1.6/2.9, 50) & 24.88 \\
 \cmidrule{2-6}
-& CALCE\_3 Mean (Med.) & -- & 54.03 (26.24) & \textbf{25.32} (25.25) & \textbf{24.80} (24.44) \\
-& NASA\_4 Mean (Med.) & -- & 82.71 (77.13) & \textbf{77.73} (75.35) & 93.45 (87.20) \\
-& Oxford\_2 Mean (Med.) & -- & 32.77 (32.77) & \textbf{25.69} (25.69) & \textbf{24.75} (24.75) \\
+& CALCE\_3 Mean (Med.) & 237.8 & 54.03 (26.24) & \textbf{25.32} (25.25) & \textbf{24.80} (24.44) \\
+& NASA\_4 Mean (Med.) & 445.0 & 82.71 (77.13) & \textbf{77.73} (75.35) & 93.45 (87.20) \\
+& Oxford\_2 Mean (Med.) & 41.5 & 32.77 (32.77) & \textbf{25.69} (25.69) & \textbf{24.75} (24.75) \\
 & \textbf{ALL\_9 Mean (Med.)} & 286.2 & 62.05 (54.67) & \textbf{48.69} (\textbf{26.47}) & 55.30 (26.89) \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Panel B: Zero-Token Classical Optimizer Summary Across SEI ($n=5, B=60$) and Commercial Cells ($n=9, B=100$)}} \\
@@ -640,14 +640,14 @@ On the 9 real commercial cells, \texttt{Ours (med)} lowers overall mean total MA
 \toprule
 Chemistry Group ($n=4$ each) & Mean $\Delta\log\det F$ & Single Unseen (Mean / Med.) & Random Unseen (Mean / Med.) & \textbf{D-Opt Unseen} (Mean / Med.) & All-Pool Mean (S / R / D) & $\log L_2$ Mean (S / R / D) \\
 \midrule
-Chen2020   & +41.7 & 81.37\% / 83.71\% & 125.46\% / 126.52\% & \textbf{20.26\%} / \textbf{20.52\%} & -- & 0.334 / 0.358 / 0.558 \\
-ORegan2022 & +48.3 & 73.23\% / 80.33\% & 73.36\% / 67.64\%   & \textbf{70.76\%} / \textbf{55.36\%} & -- & 0.499 / 0.494 / 0.565 \\
-Prada2013  & +35.4 & 41.88\% / 28.45\% & 33.40\% / 1.56\%    & \textbf{1.39\%} / \textbf{1.20\%}   & -- & 0.460 / 0.455 / \textbf{0.391} \\
-Ecker2015  & +44.7 & 19.47\% / 19.47\% & 23.48\% / 24.04\%   & \textbf{16.35\%} / \textbf{16.35\%} & -- & 0.383 / 0.389 / \textbf{0.345} \\
-Marquis2019& +34.8 & 9.87\% / 10.41\%  & 5.83\% / 6.66\%     & \textbf{2.92\%} / \textbf{3.14\%}   & -- & 0.522 / 0.525 / \textbf{0.463} \\
+Chen2020   & +41.7 & 81.37\% / 83.71\% & 125.46\% / 126.52\% & \textbf{20.26\%} / \textbf{20.52\%} & 68.09\% / 84.45\% / \textbf{16.85\%} & 0.334 / 0.358 / 0.558 \\
+ORegan2022 & +48.3 & 73.23\% / 80.33\% & 73.36\% / 67.64\%   & \textbf{70.76\%} / \textbf{55.36\%} & 61.33\% / 57.78\% / \textbf{56.47\%} & 0.499 / 0.494 / 0.565 \\
+Prada2013  & +35.4 & 41.88\% / 28.45\% & 33.40\% / 1.56\%    & \textbf{1.39\%} / \textbf{1.20\%}   & 34.96\% / 23.68\% / \textbf{1.34\%}  & 0.460 / 0.455 / \textbf{0.391} \\
+Ecker2015  & +44.7 & 19.47\% / 19.47\% & 23.48\% / 24.04\%   & \textbf{16.35\%} / \textbf{16.35\%} & 16.65\% / 18.12\% / \textbf{14.18\%} & 0.383 / 0.389 / \textbf{0.345} \\
+Marquis2019& +34.8 & 9.87\% / 10.41\%  & 5.83\% / 6.66\%     & \textbf{2.92\%} / \textbf{3.14\%}   & 8.44\% / 4.66\% / \textbf{3.21\%}    & 0.522 / 0.525 / \textbf{0.463} \\
 \midrule
 \textbf{Overall Mean ($n=20$)}   & \textbf{+41.0} & 45.16\% & 52.30\% & \textbf{22.34\%} & 37.89\% / 37.74\% / \textbf{18.41\%} & \textbf{0.4395} / 0.4440 / 0.4644 \\
-\textbf{Overall Median ($n=20$)} & --    & 34.42\% & 28.61\% & \textbf{12.15\%} & -- & \textbf{0.3963} / 0.4334 / 0.4310 \\
+\textbf{Overall Median ($n=20$)} & +39.3 & 34.42\% & 28.61\% & \textbf{12.15\%} & 29.19\% / 21.28\% / \textbf{11.62\%} & \textbf{0.3963} / 0.4334 / 0.4310 \\
 \midrule
 \multicolumn{7}{@{}l}{\small Two-sided Wilcoxon ($n=20$): Unseen MAPE \textbf{D-Opt $<$ Single}: $15/20$ ($p_{\text{two}}=0.0152$, $p_{\text{Holm}}=0.0304$); \textbf{D-Opt $<$ Random}: $14/20$ ($p_{\text{two}}=0.0333$, $p_{\text{Holm}}=0.0333$); $\log L_2$: $p_{\text{two}}=0.9702$ / $0.9358$.} \\
 \bottomrule
@@ -670,7 +670,7 @@ Table~\ref{tab:compute} and Fig.~\ref{fig:efficiency} quantify evaluation effici
 
 \begin{table*}[!t]
 \centering
-\caption{Simulation evaluations, interaction turns, token consumption, wall-clock runtime, and zero-eval retry rates across all experimental suites ($n$ completed out of $n$ total).}
+\caption{Simulation evaluations, interaction turns, token consumption, wall-clock runtime, and zero-eval retry rates across all experimental suites ($n$ completed out of $n$ total; dashes for \texttt{Paper} denote unlogged upstream runtime/token metrics).}
 \label{tab:compute}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
