@@ -125,6 +125,7 @@ def parse_args():
     parser.add_argument('--max-evals', type=int, default=100)
     parser.add_argument('--concurrency', type=int, default=16)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--seed-offset', type=int, default=0)
     parser.add_argument('--run-dir', default=None)
     return parser.parse_args()
 
@@ -386,7 +387,7 @@ OPTIMIZERS = {
 
 
 def run_one_case(task):
-    method, dataset, case_id, run_dir_str, max_evals, resume = task
+    method, dataset, case_id, run_dir_str, max_evals, resume, seed_offset = task
     run_dir = Path(run_dir_str)
     src_dir = PROJECT_ROOT / 'bench_inputs' / dataset / f'case_{case_id}'
     case_dir = run_dir / f'{dataset}__case_{case_id}'
@@ -412,7 +413,7 @@ def run_one_case(task):
     z_lo, z_hi = P.log_bounds(base, keys)
 
     obj = ObjectiveWrapper(case_dir, case_info, target, keys, base, z_lo, z_hi, max_evals)
-    seed = stable_seed(method, dataset, case_id)
+    seed = (stable_seed(method, dataset, case_id) + int(seed_offset)) & 0x7FFFFFFF
 
     try:
         obj.eval_z(np.zeros(len(keys), dtype=float))
@@ -542,7 +543,7 @@ def run_method_suite(method, cases, args, tag, single_method):
         if not pending:
             break
         tasks = [
-            (method, c['dataset'], c['case_id'], str(run_dir), args.max_evals, True if (attempt > 1 or args.resume) else False)
+            (method, c['dataset'], c['case_id'], str(run_dir), args.max_evals, True if (attempt > 1 or args.resume) else False, args.seed_offset)
             for c in pending
         ]
         done_here = 0

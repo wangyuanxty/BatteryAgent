@@ -72,7 +72,7 @@
   \textbf{\small\color{cTeal} Operator 3: Trust-Region Refiner}\\[3pt]
   \hrule height 0.5pt\vspace{4pt}
   $\bullet$ Subspace LM ($\mu \in \{0.05, 0.5\}$) on $\hat{J}_{t,S_t}$\\
-  $\bullet$ Log-MAPE surrogate $y(\bm{z})$ [Thm.~2]\\
+  $\bullet$ Log-MAPE surrogate $y(\bm{z})$ [Thm.~1]\\
   $\bullet$ Full-dim LM \& branch restart ($\bm{z}=\bm{0}$)\\
   $\bullet$ DAE crash bisection ($\alpha \in \{0.5, 0.25\}$)
 };
@@ -83,7 +83,7 @@
   $\bullet$ Exact projection $\Pi_{\mathcal{C}}(\bm{z})$ [Prop.~1]\\
   $\bullet$ PyBaMM DFN solver ($B \le 100$)\\
   $\bullet$ Feature map $\bm{\phi}(Y)\in\mathbb{R}^9$ / $\bm{\phi}_{\text{deg}}\in\mathbb{R}^{22}$\\
-  $\bullet$ Strict No-Harm $\bm{z}_t^{\text{best}}$ lock [Thm.~1]
+  $\bullet$ Strict No-Harm $\bm{z}_t^{\text{best}}$ lock [Prop.~2]
 };
 
 % Bottom Row Cards (vertical gap = 1.65 cm cleanly separating Op1 and Op4)
@@ -101,7 +101,7 @@
   \hrule height 0.5pt\vspace{4pt}
   $\bullet$ \emph{In-silico} $\hat{J}^{(p)}(\bm{z}_t^{\text{best}})$ ($d+1$ sims, 0 lab)\\
   $\bullet$ $\max_{p}\log\det(F_t + \hat{J}^{(p)\top}\hat{J}^{(p)} + \epsilon I_d)$\\
-  $\bullet$ $(1-1/e)$ submodular gain [Thm.~3]\\
+  $\bullet$ $(1-1/e)$ submodular gain [Thm.~2]\\
   $\bullet$ Breaks single-protocol equifinality
 };
 
