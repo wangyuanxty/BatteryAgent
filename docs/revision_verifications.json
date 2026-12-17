@@ -574,5 +574,127 @@
         "exact_match_count": 19
       }
     }
+  },
+  "bbo_budget_and_seeds": {
+    "cmaes_s0_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 4.8774257153367895,
+      "single_median": 2.8436273994774037,
+      "multi_mean": 3.2403066532078566,
+      "multi_median": 2.708743398840502,
+      "all_mean": 4.058866184272323,
+      "all_median": 2.764274466453565
+    },
+    "cmaes_s101_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 28.8436335535524,
+      "single_median": 4.674858593314113,
+      "multi_mean": 3.6619882804447457,
+      "multi_median": 3.50961518447031,
+      "all_mean": 16.252810916998573,
+      "all_median": 3.739049649316212
+    },
+    "cmaes_s202_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 27.526131741764942,
+      "single_median": 3.447199979784252,
+      "multi_mean": 4.076217063194916,
+      "multi_median": 3.919687959730216,
+      "all_mean": 15.801174402479928,
+      "all_median": 3.6739022225927997
+    },
+    "gpbo_s0_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 6.97705601409783,
+      "single_median": 4.170482632770598,
+      "multi_mean": 3.5930130901983692,
+      "multi_median": 2.83168973963921,
+      "all_mean": 5.285034552148099,
+      "all_median": 2.9322620504551793
+    },
+    "gpbo_s101_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 9.560477390479218,
+      "single_median": 2.173893942481566,
+      "multi_mean": 6.446592028900488,
+      "multi_median": 3.2708945643625955,
+      "all_mean": 8.003534709689854,
+      "all_median": 2.5895795717015915
+    },
+    "gpbo_s202_100e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 8.866660075107188,
+      "single_median": 5.759334806163455,
+      "multi_mean": 3.925550870472095,
+      "multi_median": 3.70073959898212,
+      "all_mean": 6.396105472789641,
+      "all_median": 3.877047671805231
+    },
+    "cmaes_300e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 2.6607069413572244,
+      "single_median": 1.3880983740495862,
+      "multi_mean": 2.2375229029109924,
+      "multi_median": 1.7251667246692381,
+      "all_mean": 2.4491149221341084,
+      "all_median": 1.679848957393081
+    },
+    "gpbo_300e": {
+      "n": 20,
+      "missing": [],
+      "single_mean": 3.1234283183901996,
+      "single_median": 2.018609054680903,
+      "multi_mean": 2.177560170024471,
+      "multi_median": 1.8196134891276616,
+      "all_mean": 2.6504942442073354,
+      "all_median": 1.8791383749408062
+    },
+    "cmaes_3seed_100e": {
+      "single_mean_mean": 20.41573033688471,
+      "single_mean_std": 13.472681085813207,
+      "single_median_mean": 3.655228657525256,
+      "single_median_std": 0.9331714040797423,
+      "multi_mean_mean": 3.6595039989491727,
+      "multi_mean_std": 0.41796074232168656,
+      "multi_median_mean": 3.3793488476803426,
+      "multi_median_std": 0.6158925809446022,
+      "all_mean_mean": 12.037617167916942,
+      "all_mean_std": 6.913490025274435,
+      "all_median_mean": 3.3924087794541924,
+      "all_median_std": 0.5449546615808952
+    },
+    "gpbo_3seed_100e": {
+      "single_mean_mean": 8.468064493228079,
+      "single_mean_std": 1.3370397639585128,
+      "single_median_mean": 4.0345704604718735,
+      "single_median_std": 1.796580261406153,
+      "multi_mean_mean": 4.6550519965236505,
+      "multi_mean_std": 1.5604028677024224,
+      "multi_median_mean": 3.267774634327975,
+      "multi_median_std": 0.43453333011237316,
+      "all_mean_mean": 6.561558244875864,
+      "all_mean_std": 1.3667815266098302,
+      "all_median_mean": 3.132963097987334,
+      "all_median_std": 0.6667864801092603
+    },
+    "paired_vs_ours_med": {
+      "ours_ablation20_mean": 1.0134135994149907,
+      "ours_ablation20_median": 0.2394375099101867,
+      "vs_cmaes_300e": {
+        "wins": 19,
+        "p_two": 9.5367431640625e-06
+      },
+      "vs_gpbo_300e": {
+        "wins": 19,
+        "p_two": 1.9073486328125e-05
+      }
+    }
   }
 }
