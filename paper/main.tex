@@ -114,19 +114,27 @@ Symbol / Unit & Definition \\
 \midrule
 DFN / SEI & Doyle--Fuller--Newman model / Solid--electrolyte interphase \\
 BBO / FIM & Black-box optimization / Empirical Fisher information matrix \\
+DAE / LLM & Differential-algebraic equation / Large Language Model \\
+MAPE / RMSE & Mean absolute percentage error / Root-mean-square error \\
+CC--CV / PCHIP & Constant-current--constant-voltage / Piecewise cubic Hermite interp. \\
 $\bm{\theta}, \bm{\theta}_0 \in \mathbb{R}_+^d$ & Microscopic DFN parameters and prior ($d \in \{6,9,10\}$) \\
 $\bm{z} \in \mathbb{R}^d$ & Log-ratio coordinates, $z_i = \log(\theta_i / \theta_{i,0})$ \\
+$\bm{\ell}, \bm{u};\, \bm{z}_{\min}, \bm{z}_{\max}$ & Physical bounds (Table~\ref{tab:bounds}) and log-ratio box bounds \\
 $\mathcal{C} \subset \mathbb{R}^d, \Pi_{\mathcal{C}}$ & Log-ratio box constraint set and Euclidean projection \\
 $\Omega_{\text{DAE}} \subseteq \mathcal{C}$ & Implicit DAE solver convergence domain \\
 $Y^{\text{obs}}, Y^{\text{sim}}(\bm{z})$ & Observed and simulated $(t, I, V, Q)$ trajectories \\
+$\mathcal{K},\; \mathcal{T}_{X,k}$ & Target cycle index set and valid sample index set ($X \in \{Q,I,V\}$) \\
 $\bm{\phi}(Y) \in \mathbb{R}^m$ & Electrochemical feature vector ($m=9$ cycle, $m=22$ SEI) \\
-$\bm{r}(\bm{z}), \bm{s}_\phi \in \mathbb{R}_+^m$ & Scale-normalized feature residual and positive scale vector \\
+$\bm{r}(\bm{z}), \bm{s}_\phi$ & Normalized feature residual ($\mathbb{R}^m$) and positive scale ($\mathbb{R}_+^m$) \\
 $\mathcal{L}(\bm{z}), y(\bm{z})$ & Loss $\text{MAPE}_Q + \text{MAPE}_I + \text{MAPE}_V$ and $\log(1+\mathcal{L}(\bm{z}))$ \\
 $\mathcal{D}_t, c_k \in \{0,1\}$ & Persistent ledger through eval $t$ and solver convergence flag \\
 $\bm{z}_t^{\text{best}}, B, \tau_t$ & Feasible incumbent, evaluation budget, and stagnation count \\
-$\hat{J}_t, F_t, \epsilon$ & Empirical ridge Jacobian ($\mathbb{R}^{m\times d}$), FIM ($\hat{J}_t^\top \hat{J}_t$), and FIM reg. \\
+$w_k, \omega_t, W, \lambda, \mu$ & Locality weights, bandwidth, weight matrix, ridge reg., LM damping \\
+$\hat{J}_t, F_t, \epsilon$ & Empirical ridge Jacobian ($\mathbb{R}^{m\times d}$), FIM ($\hat{J}_t^\top \hat{J}_t$), FIM reg. \\
 $S_t, \Delta_t$ & Active subspace ($|S_t|\le 3$) and trust-region radius \\
 $\mathcal{P}_{\text{pool}}, \mathcal{P}_{\text{obs}}$ & Candidate protocol pool and observed protocol set \\
+$\hat{J}^{(p)},\; f(\mathcal{S})$ & In-silico protocol Jacobian and D-optimal log-det info.\ gain \\
+$\log L_2;\; p_{\text{two}}, p_{\text{Holm}}$ & Log-error $\|\hat{\bm{z}}-\bm{z}^{\text{true}}\|_2$; Wilcoxon ($p_{\text{one}}, p_{\text{two}}$) and Holm $p$-values \\
 \bottomrule
 \end{tabularx}}
 \par\smallskip\noindent{\scriptsize\emph{Notation:} Throughout, bold lowercase letters denote vectors (e.g., $\bm{z}, \bm{r}$), uppercase letters denote matrices (e.g., $\hat{J}_t, F_t, W$), and plain italic letters denote scalars or vector components (e.g., $z_i, \theta_{i,0}$).}
