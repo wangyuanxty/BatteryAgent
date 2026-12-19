@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1797666828.91644 "main.aux" "main.bbl" "main" 1797666835.94543 0
+["bibtex main"] 1797695008.87477 "main.aux" "main.bbl" "main" 1797695011.97593 0
   "./references.bib" 1797664829 18163 ac56460c1e0fb079aff561b9678a6419 ""
   "d:/texlive/2026/texmf-dist/bibtex/bst/elsarticle/elsarticle-num.bst" 1787544964 29462 dde4ec39bf78fded04ea32048bba0a74 ""
-  "main.aux" 1797666833 27915 87d6c3a0b6916df54187edde89aef12d "pdflatex"
+  "main.aux" 1797695010 29975 4833ac853032539ae26368f8189913e8 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1797666830.01102 "d:/我的材料/资料/论文/南航-谢乃明/mine/BatteryAgent/paper/main.tex" "main.pdf" "main" 1797666835.94688 0
+["pdflatex"] 1797695009.36958 "d:/我的材料/资料/论文/南航-谢乃明/mine/BatteryAgent/paper/main.tex" "main.pdf" "main" 1797695011.97674 0
   "d:/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1787544732 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "d:/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1787543531 2971 def0b6c1f0b107b3b936def894055589 ""
   "d:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1787546280 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -174,18 +174,18 @@
   "d:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1787557210 5619558 6707066d8d0da28ea61eec64ea986e31 ""
   "d:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1787557274 3658232 e6ea0d99db284ff752c32aa8d98bca05 ""
   "d:/texlive/2026/texmf.cnf" 1787557190 713 e69b156964470283e0530f5060668171 ""
-  "d:/我的材料/资料/论文/南航-谢乃明/mine/BatteryAgent/paper/main.tex" 1797666809 110919 a1633fb13c75b40f21420903be768854 ""
+  "d:/我的材料/资料/论文/南航-谢乃明/mine/BatteryAgent/paper/main.tex" 1797695002 114273 bbe5bb59f2cae0f9c117df704707aeec ""
   "figures/fig1_framework.pdf" 1797664829 95308 bcaaff51891b0b8bf2c87639728a1613 ""
   "figures/fig2_main_200_benchmark.pdf" 1797664829 68316 c85c6d25044f1c210e54faa90d37d7f3 ""
   "figures/fig3_ablation_and_scaling.pdf" 1797664829 42700 4c9f951ef1ad54fc2ae26db7e57f907d ""
   "figures/fig4_sei_and_real_world.pdf" 1797664829 44871 b331a2188b3a67a070c87969d3ad5ad7 ""
   "figures/fig5_operator4_active_protocol.pdf" 1797664829 40370 417c271f27acbca54909856fa99cdd3c ""
   "figures/fig6_efficiency_and_effort.pdf" 1797664829 50077 6be6ca0d8629e1c2a634b83b4fee68a5 ""
-  "main.aux" 1797666833 27915 87d6c3a0b6916df54187edde89aef12d "pdflatex"
-  "main.bbl" 1797666829 14774 aec3461f098d33263b7b20a57391ae94 "bibtex main"
-  "main.out" 1797666833 6418 89d601ff167ef75887b71ca001b61a42 "pdflatex"
-  "main.spl" 1797666831 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.tex" 1797666809 110919 a1633fb13c75b40f21420903be768854 ""
+  "main.aux" 1797695010 29975 4833ac853032539ae26368f8189913e8 "pdflatex"
+  "main.bbl" 1797695009 14774 aec3461f098d33263b7b20a57391ae94 "bibtex main"
+  "main.out" 1797695010 6418 89d601ff167ef75887b71ca001b61a42 "pdflatex"
+  "main.spl" 1797695009 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "main.tex" 1797695002 114273 bbe5bb59f2cae0f9c117df704707aeec ""
   (generated)
   "main.aux"
   "main.log"
