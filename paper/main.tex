@@ -197,12 +197,20 @@ Ambient / initial temp.\ [K] & SEI & $[273.15,\; 343.15]$ \\
 }
 \end{table}
 
-Following multi-channel trajectory evaluation on piecewise cubic Hermite interpolating polynomial (PCHIP) resampled $1\text{ s}$ grids (zero-padded to align unequal cycle durations), the composite calibration loss is
+Following trajectory alignment on piecewise cubic Hermite interpolating polynomial (PCHIP) resampled $1\text{ s}$ grids (zero-padded for unequal cycle durations), the composite calibration loss is
 \begin{equation}
 \mathcal{L}(\bm{z}) = \text{MAPE}_Q(\bm{z}) + \text{MAPE}_I(\bm{z}) + \text{MAPE}_V(\bm{z}),
 \label{eq:composite_loss}
 \end{equation}
-where each channel error is defined over its valid sample index set $\mathcal{T}_X$ ($X \in \{Q, I, V\}$) as $\text{MAPE}_X(\bm{z}) = 100\% \cdot |\mathcal{T}_X|^{-1}\sum_{t \in \mathcal{T}_X} |X^{\text{sim}}(t;\bm{z}) - X^{\text{obs}}(t)| / |X^{\text{obs}}(t)|$ (with corresponding root-mean-square errors $\text{RMSE}_X$), averaged over target cycle indices $\mathcal{K}$ ($\mathcal{K}=\{1\}$ for first-cycle and real-world calibration; $\mathcal{K}=\{1, 49, 99, 149, 199\}$ for 200-cycle SEI degradation), with associated monotone Lyapunov transform $y(\bm{z}) = \log(1 + \mathcal{L}(\bm{z}))$. On synthetic and SEI benchmarks, $\text{MAPE}_I$ retains the standard non-zero mask $I^{\text{obs}}(t) \neq 0$. On noisy real-world laboratory datasets (CALCE, NASA, Oxford), microampere rest/CV-tail sensor drift and PCHIP step-edge interpolation produce sub-milliampere denominators $|I^{\text{obs}}(t)| \sim 10^{-4}\text{ A}$ that inflate pointwise current relative error above $10^4\%$ even for tight fits; hence, strictly for real-world commercial tasks, $\text{MAPE}_I$ is evaluated over the active-current regime
+where, for each channel $X \in \{Q, I, V\}$, the error averages over target cycle indices $\mathcal{K}$ and valid sample indices $\mathcal{T}_{X,k}$:
+\begin{equation}
+\begin{aligned}
+\text{MAPE}_X(\bm{z}) &= \frac{100\%}{|\mathcal{K}|} \sum_{k \in \mathcal{K}} \frac{1}{|\mathcal{T}_{X,k}|} \\
+&\quad \times \sum_{t \in \mathcal{T}_{X,k}} \frac{\big|X_k^{\text{sim}}(t;\bm{z}) - X_k^{\text{obs}}(t)\big|}{\big|X_k^{\text{obs}}(t)\big|}.
+\end{aligned}
+\label{eq:channel_mape}
+\end{equation}
+Here $\mathcal{K}=\{1\}$ for first-cycle and real-world calibration and $\mathcal{K}=\{1, 49, 99, 149, 199\}$ for 200-cycle SEI degradation; $Q$ evaluates scalar end-of-cycle discharge capacity ($|\mathcal{T}_{Q,k}|=1$), while $I$ and $V$ evaluate full $1\text{ s}$ trajectories alongside corresponding root-mean-square errors $\text{RMSE}_X$. For trust-region optimization and monotonicity analysis, we define the smooth monotone Lyapunov transform $y(\bm{z}) = \log(1 + \mathcal{L}(\bm{z}))$. On synthetic and SEI benchmarks, $\text{MAPE}_I$ retains the standard non-zero mask $I^{\text{obs}}(t) \neq 0$. On noisy real-world laboratory datasets (CALCE, NASA, Oxford), microampere rest/CV-tail sensor drift and PCHIP step-edge interpolation produce sub-milliampere denominators $|I^{\text{obs}}(t)| \sim 10^{-4}\text{ A}$ that inflate pointwise current relative error above $10^4\%$ even for tight fits; hence, strictly for real-world commercial tasks, $\text{MAPE}_I$ is evaluated over the active-current regime
 \begin{equation}
 |I^{\text{obs}}(t)| \ge 0.05 \max_{t'} |I^{\text{obs}}(t')|,
 \label{eq:c20_mask}
