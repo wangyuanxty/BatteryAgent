@@ -161,7 +161,7 @@ z_i &= \log\!\left(\frac{\theta_i}{\theta_{i,0}}\right), \qquad i = 1,\dots,d, \
 \bm{\theta}(\bm{z}) &= \bm{\theta}_0 \odot \exp(\bm{z}),
 \end{aligned}
 \end{equation}
-where $\theta_i$ and $\theta_{i,0}$ denote the $i$-th components of $\bm{\theta}$ and $\bm{\theta}_0$, respectively, $\log(\cdot)$ denotes the natural logarithm throughout, and $\odot$ and $\exp(\cdot)$ denote the elementwise (Hadamard) product and exponential. Multiplicative design or manufacturing tolerances $[0.5\times, 2.0\times]$ map symmetrically to $[-\ln 2, +\ln 2]$, equalizing local step geometry across disparate physical units. Calibration is formulated as a \textbf{doubly constrained inverse optimization problem}:
+where $z_i$ denotes the $i$-th components of $\bm{z}$, $\theta_i$ and $\theta_{i,0}$ denote the $i$-th components of $\bm{\theta}$ and $\bm{\theta}_0$, respectively. $\log(\cdot)$ denotes the natural logarithm throughout, and $\odot$ and $\exp(\cdot)$ denote the elementwise (Hadamard) product and exponential. Multiplicative design or manufacturing tolerances $[0.5\times, 2.0\times]$ map symmetrically to $[-\ln 2, +\ln 2]$, equalizing local step geometry across disparate physical units. Calibration is formulated as a \textbf{doubly constrained inverse optimization problem}:
 \begin{equation}
 \begin{aligned}
 \bm{z}^\star &= \arg\min_{\bm{z} \in \mathcal{C} \cap \Omega_{\text{DAE}}} \mathcal{L}(\bm{z}), \\
